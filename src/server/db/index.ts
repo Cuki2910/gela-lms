@@ -12,6 +12,7 @@ import * as gradebook from "./schema/gradebook";
 import * as calendar from "./schema/calendar";
 import * as messages from "./schema/messages";
 import * as notifications from "./schema/notifications";
+import * as parent_child from "./schema/parent_child";
 
 export const schema = {
   ...users,
@@ -25,6 +26,7 @@ export const schema = {
   ...calendar,
   ...messages,
   ...notifications,
+  ...parent_child,
 };
 
 const sqlite = new Database("sqlite.db");

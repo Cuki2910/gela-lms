@@ -66,6 +66,13 @@ export default function DashboardLayout({
               Sổ điểm 🏆
             </a>
             <a 
+              href="/parent" 
+              className="flex items-center gap-3 text-gray-600 hover:text-[#72bf44] hover:bg-[#e8f5e1]/50 px-4 py-3 rounded-2xl text-sm font-extrabold transition-all"
+            >
+              <User className="w-5 h-5 text-[#72bf44]" />
+              Phụ huynh 👤
+            </a>
+            <a 
               href="/calendar" 
               className="flex items-center gap-3 text-gray-600 hover:text-[#72bf44] hover:bg-[#e8f5e1]/50 px-4 py-3 rounded-2xl text-sm font-extrabold transition-all"
             >
