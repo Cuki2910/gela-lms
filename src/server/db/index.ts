@@ -9,6 +9,9 @@ import * as lessons from "./schema/lessons";
 import * as files from "./schema/files";
 import * as assignments from "./schema/assignments";
 import * as gradebook from "./schema/gradebook";
+import * as calendar from "./schema/calendar";
+import * as messages from "./schema/messages";
+import * as notifications from "./schema/notifications";
 
 export const schema = {
   ...users,
@@ -19,6 +22,9 @@ export const schema = {
   ...files,
   ...assignments,
   ...gradebook,
+  ...calendar,
+  ...messages,
+  ...notifications,
 };
 
 const sqlite = new Database("sqlite.db");
