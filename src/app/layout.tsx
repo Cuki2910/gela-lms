@@ -9,10 +9,10 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "EMG LMS: Log in to the site",
-  description: "EMG Education Learning Management System",
+  title: "GELA LMS: Log in to the site",
+  description: "GELA Education Learning Management System",
   icons: {
-    icon: "/seo/favicon.png",
+    icon: "/seo/favicon.ico",
   },
 };
 
