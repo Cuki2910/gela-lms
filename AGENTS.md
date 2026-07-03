@@ -4,62 +4,76 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
-# Website Reverse-Engineer Template
+# GELA LMS — Project Memory & Guide
 
-## What This Is
-A reusable template for reverse-engineering any website into a clean, modern Next.js codebase using AI coding agents. The Next.js + shadcn/ui + Tailwind v4 base is pre-scaffolded — just run `/clone-website <url1> [<url2> ...]`.
+## Project Overview
+This project is a production-ready Learning Management System (LMS) custom-built for **GELA Education** (https://gela.edu.vn/).
+
+### Brand Identity & Design Tokens
+*   **Name:** GELA LMS (or GELA online)
+*   **Primary Green:** `#72bf44` (oklch(0.70 0.18 133))
+*   **Secondary Gold:** `#ffd101` (oklch(0.85 0.18 85))
+*   **Support Hotline:** `028 3836 1663`
+*   **Support Email:** `info@gela.edu.vn`
+*   **Slogan:** Your Bridge to International Success
 
 ## Tech Stack
-- **Framework:** Next.js 16 (App Router, React 19, TypeScript strict)
-- **UI:** shadcn/ui (Radix primitives, Tailwind CSS v4, `cn()` utility)
-- **Icons:** Lucide React (default — will be replaced/supplemented by extracted SVGs)
-- **Styling:** Tailwind CSS v4 with oklch design tokens
-- **Deployment:** Vercel
+*   **Framework:** Next.js 16 (App Router, React 19, TypeScript strict mode)
+*   **UI:** shadcn/ui + Tailwind CSS v4 + Lucide React
+*   **Database:** SQLite via Drizzle ORM (using `better-sqlite3`) for local development
+*   **Auth:** Auth.js v5 (NextAuth) credential provider
+*   **Business Logic:** Feature-based architecture inside `src/features/` and `src/server/`
 
-## Commands
-- `npm run dev` — Start dev server
-- `npm run build` — Production build
-- `npm run lint` — ESLint check
-- `npm run typecheck` — TypeScript check
-- `npm run check` — Run lint + typecheck + build
-
-## Code Style
-- TypeScript strict mode, no `any`
-- Named exports, PascalCase components, camelCase utils
-- Tailwind utility classes, no inline styles
-- 2-space indentation
-- Responsive: mobile-first
-
-## Design Principles
-- **Pixel-perfect emulation** — match the target's spacing, colors, typography exactly
-- **No personal aesthetic changes during emulation phase** — match 1:1 first, customize later
-- **Real content** — use actual text and assets from the target site, not placeholders
-- **Beauty-first** — every pixel matters
+## Project Commands
+*   `npm run dev` — Start Next.js development server
+*   `npm run build` — Production build
+*   `npm run lint` — ESLint checks
+*   `npm run typecheck` — TypeScript compile check
+*   `npm run check` — Full build check (lint + typecheck + build)
 
 ## Project Structure
-```
+```txt
 src/
-  app/              # Next.js routes
-  components/       # React components
-    ui/             # shadcn/ui primitives
-    icons.tsx       # Extracted SVG icons as React components
-  lib/
-    utils.ts        # cn() utility (shadcn)
-  types/            # TypeScript interfaces
-  hooks/            # Custom React hooks
-public/
-  images/           # Downloaded images from target site
-  videos/           # Downloaded videos from target site
-  seo/              # Favicons, OG images, webmanifest
-docs/
-  research/         # Inspection output (design tokens, components, layout)
-  design-references/ # Screenshots and visual references
-scripts/            # Asset download scripts
+  app/                    # Next.js routes and layouts (keep thin, import from features)
+    (auth)/               # Authentication pages (login, forgot-password, reset-password)
+    (dashboard)/          # Authenticated dashboard layouts and modules
+    api/                  # REST and SSE API endpoints
+  components/
+    ui/                   # shadcn/ui primitive components
+    layout/               # Layout components (sidebar, header, mobile-nav)
+    shared/               # Shared general components (data-table, avatar, file-upload)
+  features/               # Modular features containing actions, queries, types, and components
+    auth/
+    courses/
+    lessons/
+    quizzes/
+    assignments/
+    gradebook/
+    messages/
+    notifications/
+    calendar/
+    users/
+  server/                 # Core server logic (database clients, schemas, auth configurations, emails)
+    db/                   # Drizzle setup, schema definitions, and migrations
+    auth/                 # Session check, password hashing, and route guards
+    storage/              # S3/R2 storage integration
+    email/                # Transactional email templates (Resend)
+  lib/                    # Reusable utils, validators, constants, routes
+  hooks/                  # Custom react hooks
+  types/                  # Global typescript typings
 ```
 
-## MOST IMPORTANT NOTES
-- When launching Claude Code agent teams, ALWAYS have each teammate work in their own worktree branch and merge everyone's work at the end, resolving any merge conflicts smartly since you are basically serving the orchestrator role and have full context to our goals, work given, work achieved, and desired outcomes.
-- After editing `AGENTS.md`, run `bash scripts/sync-agent-rules.sh` to regenerate platform-specific instruction files.
-- After editing `.claude/skills/clone-website/SKILL.md`, run `node scripts/sync-skills.mjs` to regenerate the skill for all platforms.
+## Current Project State (Completed Work)
+1.  **Rebranding:** Project configured with GELA colors, logo, metadata, and support info.
+2.  **Scaffolding:** Directory layout and `.gitkeep` placeholders created for all features.
+3.  **Database:** Drizzle setup completed with SQLite (`drizzle.config.ts`, `src/server/db/index.ts`, `users.ts`, `roles.ts` schemas).
+4.  **Auth Routing:** Login page customized with Gela layout, forgot-password and reset-password stub pages created.
+5.  **Dashboard Shell:** Core layout structure created at `src/app/(dashboard)/layout.tsx`.
 
-@docs/research/INSPECTION_GUIDE.md
+## Coding Guidelines
+*   Use the Data Access Layer (DAL) pattern: Server Actions validate inputs (Zod) -> perform permission checks -> delegate queries to DAL under `src/features/*/queries.ts` or `src/features/*/actions.ts`.
+*   Maintain 2-space indentation.
+*   Do not write business logic directly inside the App Router page files; keep pages thin and import component containers from `features`.
+*   Never write raw SQL; use Drizzle's query builder.
+
+@docs/plans/gela-lms-rebuild-plan-v2.md
