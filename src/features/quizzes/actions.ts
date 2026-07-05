@@ -1,34 +1,41 @@
 "use server";
 
 import { db } from "@/server/db";
-import { quizAttempts, quizResponses, quizzes, questions, questionOptions } from "@/server/db/schema/quizzes";
+import { quizAttempts, quizResponses, quizzes } from "@/server/db/schema/quizzes";
 import { eq, and } from "drizzle-orm";
 import { gradeResponse } from "./grader";
-import { getQuizDetails, getActiveAttempt } from "./queries";
+import { requireUser } from "@/server/auth/session";
 
-const MOCK_USER_ID = "khang-id"; // Mock user for local testing
+import { getQuizDetails, getActiveAttempt } from "./queries";
 
 export async function startQuizAttempt(quizId: string) {
   try {
-    // 1. Check if there is already an active attempt
-    const activeAttempt = await getActiveAttempt(quizId, MOCK_USER_ID);
-    if (activeAttempt) {
-      return { success: true, attemptId: activeAttempt.id };
-    }
+    const user = await requireUser();
 
-    // 2. Fetch quiz constraints
-    const quiz = await db.query.quizzes.findFirst({
+    // 1. Resolve quiz (by quiz ID or activityId)
+    let quiz = await db.query.quizzes.findFirst({
       where: eq(quizzes.id, quizId),
     });
     if (!quiz) {
+      quiz = await db.query.quizzes.findFirst({
+        where: eq(quizzes.activityId, quizId),
+      });
+    }
+    if (!quiz) {
       return { success: false, error: "Quiz not found" };
+    }
+
+    // 2. Check if there is already an active attempt
+    const activeAttempt = await getActiveAttempt(quiz.id, user.id);
+    if (activeAttempt) {
+      return { success: true, attemptId: activeAttempt.id };
     }
 
     // 3. Count completed attempts
     const pastAttempts = await db.query.quizAttempts.findMany({
       where: and(
-        eq(quizAttempts.quizId, quizId),
-        eq(quizAttempts.userId, MOCK_USER_ID),
+        eq(quizAttempts.quizId, quiz.id),
+        eq(quizAttempts.userId, user.id),
         eq(quizAttempts.status, "submitted")
       ),
     });
@@ -41,8 +48,8 @@ export async function startQuizAttempt(quizId: string) {
     const attemptId = `attempt-${Date.now()}`;
     await db.insert(quizAttempts).values({
       id: attemptId,
-      quizId,
-      userId: MOCK_USER_ID,
+      quizId: quiz.id,
+      userId: user.id,
       attemptNumber: pastAttempts.length + 1,
       status: "in_progress",
       startedAt: new Date(),

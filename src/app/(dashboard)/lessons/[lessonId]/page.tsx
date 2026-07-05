@@ -2,16 +2,17 @@ import React from "react";
 import { getLessonDetails } from "@/features/lessons/queries";
 import LessonViewer from "@/features/lessons/components/lesson-viewer";
 import { redirect } from "next/navigation";
+import { requireUser } from "@/server/auth/session";
 
 export default async function LessonPage({
   params,
 }: {
-  params: { lessonId: string };
+  params: Promise<{ lessonId: string }>;
 }) {
-  const lessonId = params.lessonId;
+  const { lessonId } = await params;
+  const user = await requireUser();
 
-  // Fetch lesson from db (auto-seeds if missing)
-  const lessonDetails = await getLessonDetails(lessonId);
+  const lessonDetails = await getLessonDetails(lessonId, user.id);
   if (!lessonDetails) {
     redirect("/courses");
   }

@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeActivity } from "../actions";
-import { PlayCircle, CheckCircle, ArrowLeft, ArrowRight, Award, Star } from "lucide-react";
+import { CheckCircle, ArrowLeft } from "lucide-react";
 
 interface Activity {
   id: string;

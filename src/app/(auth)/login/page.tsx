@@ -1,139 +1,216 @@
+import {
+  CheckCircle2,
+  GraduationCap,
+  Headphones,
+  LockKeyhole,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  Video,
+} from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 
-export default function LoginPage() {
+import { loginAction } from "@/features/auth/actions";
+
+export const metadata: Metadata = {
+  title: "Dang nhap | GELA online",
+  description: "Dang nhap GELA LMS de tiep tuc hoc tap, lam quiz va theo doi tien do.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; reset?: string }>;
+}) {
+  const { error, reset } = await searchParams;
+
   return (
-    <div
-      className="h-screen w-full flex flex-col items-center bg-cover bg-no-repeat overflow-hidden md:overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #e8f5e1 0%, #ccebba 100%)" }}
-    >
-      {/* Main grid — exactly viewport height on desktop */}
-      <div className="w-full max-w-[1440px] grid grid-rows-[40%_60%] h-screen md:h-screen overflow-y-auto md:overflow-hidden">
-        {/* Upper section — green header with logo */}
-        <div
-          className="w-full bg-cover bg-no-repeat flex items-center"
-          style={{
-            backgroundColor: "#72bf44",
-            backgroundImage: "linear-gradient(135deg, #72bf44 0%, #5ea338 100%)",
-          }}
-        >
-          {/* Logo + GELA online */}
-          <div className="grid grid-cols-[100px_auto] gap-[18px] items-center px-8 py-8 md:px-[57px] md:py-[47px]">
-            <div className="bg-white p-2 rounded-xl flex items-center justify-center shadow-md">
-              <Image
-                src="/images/logo.png"
-                alt="GELA Logo"
-                width={80}
-                height={43}
-                className="w-auto h-auto"
-              />
-            </div>
-            <div className="text-[36px] font-medium leading-[54px] font-[family-name:var(--font-poppins)]">
-              <span className="text-white">GELA</span>
-              <span className="text-[#1b1d21] font-bold ml-1">online</span>
+    <main className="relative min-h-screen overflow-hidden bg-[#f8fff2] text-[#1d2125]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(255,209,1,0.26),transparent_26%),radial-gradient(circle_at_78%_14%,rgba(114,191,68,0.22),transparent_28%),linear-gradient(135deg,#fffdf2_0%,#eefbdd_48%,#dcf6f0_100%)]" />
+      <div className="absolute left-[-120px] top-24 h-80 w-80 rounded-full bg-[#72bf44]/20 blur-3xl" />
+      <div className="absolute bottom-[-160px] right-[-120px] h-96 w-96 rounded-full bg-[#ffd101]/30 blur-3xl" />
+      <div className="absolute left-1/2 top-8 h-24 w-24 rounded-[2rem] border border-white/60 bg-white/35 rotate-12 backdrop-blur" />
+      <div className="absolute right-[18%] top-[18%] h-10 w-10 rounded-full bg-[#ffd101] shadow-[0_0_40px_rgba(255,209,1,0.55)]" />
+
+      <section className="relative z-10 mx-auto grid min-h-screen w-full max-w-7xl items-center gap-10 px-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
+        <div className="relative hidden min-h-[680px] lg:block">
+          <div className="absolute left-0 top-0 inline-flex items-center gap-3 rounded-full border border-white/70 bg-white/60 px-5 py-3 shadow-lg shadow-emerald-900/5 backdrop-blur-xl">
+            <Image src="/images/gela-logo.png" alt="GELA Education" width={92} height={44} className="h-auto w-20" priority />
+            <div>
+              <p className="text-sm font-black uppercase tracking-[0.28em] text-[#72bf44]">GELA online</p>
+              <p className="text-xs font-semibold text-slate-500">Your Bridge to International Success</p>
             </div>
           </div>
-        </div>
 
-        {/* Lower section */}
-        <div
-          className="w-full bg-cover bg-no-repeat relative grid grid-cols-1 md:grid-cols-2 gap-2"
-          style={{ background: "transparent" }}
-        >
-          {/* Left — Logo + Welcome text */}
-          <div className="flex flex-col items-center md:items-start mt-8 md:mt-[100px] mx-auto md:ml-[80px] md:mr-0 px-4 md:px-0">
-            <Image
-              src="/images/logo.png"
-              alt="GELA Logo"
-              width={236}
-              height={113}
-              className="w-[180px] md:w-[236px] h-auto"
-            />
-            <h2 className="text-[28px] md:text-[40px] font-semibold leading-[1.5] text-[#292638] mt-4 text-center md:text-left">
-              Welcome to GELA Education
-            </h2>
-            <p className="text-[18px] md:text-[24px] text-[#7c7a84] leading-[36px] text-center md:text-left mt-1">
-              Your Bridge to International Success
+          <div className="absolute left-4 top-28 max-w-[600px]">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#1d2125] px-4 py-2 text-sm font-bold text-white shadow-xl shadow-slate-900/15">
+              <Sparkles className="h-4 w-4 text-[#ffd101]" />
+              LMS moi cho hoc sinh GELA
+            </p>
+            <h1 className="text-6xl font-black leading-[0.98] tracking-[-0.06em] text-[#172018]">
+              Hoc vui hon.
+              <span className="block bg-gradient-to-r from-[#72bf44] via-[#59aa33] to-[#ffd101] bg-clip-text text-transparent">
+                Tien bo ro hon.
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg font-medium leading-8 text-slate-600">
+              Theo doi bai hoc, lam quiz, nhan thong bao va xem ket qua trong mot khong gian hoc tap than thien, hien dai.
             </p>
           </div>
 
-          {/* Right — Login card */}
-          <div className="relative z-[5] flex justify-center md:block px-4 md:px-0">
-            <div
-              className="bg-white rounded-[35px] border border-[#72bf44] p-8 md:p-12 w-full max-w-[450px] mb-8 md:absolute md:top-[-200px] md:right-16"
-              style={{
-                boxShadow: "rgba(0, 23, 69, 0.04) 0px 24px 56px 0px",
-                borderWidth: "0.8px",
-              }}
-            >
-              {/* Welcome Back heading */}
-              <h1 className="font-[family-name:var(--font-poppins)] text-[28px] md:text-[30px] font-normal leading-[36px] tracking-[0.64px] text-[#72bf44] mb-2">
-                Welcome{" "}
-                <span className="font-bold text-[#292638]">Back</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p className="text-[14px] leading-[21px] tracking-[0.28px] text-[#8d93a1] mb-8">
-                Enter your username and password to login to your account.
-              </p>
-
-              {/* Form */}
-              <form className="space-y-4">
-                <div>
-                  <label htmlFor="username" className="sr-only">
-                    Username
-                  </label>
-                  <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    placeholder="Username"
-                    autoComplete="username"
-                    className="w-full h-[56px] bg-[#eeeded] rounded-[25px] px-4 text-[18px] text-[#495057] border-none outline-none focus:ring-2 focus:ring-[#72bf44]/50"
-                  />
+          <div className="absolute bottom-8 left-0 h-[340px] w-[620px] rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-2xl shadow-emerald-950/10 backdrop-blur-2xl">
+            <div className="absolute inset-0 rounded-[3rem] bg-[linear-gradient(135deg,rgba(114,191,68,0.14),transparent_45%,rgba(255,209,1,0.18))]" />
+            <div className="relative grid h-full grid-cols-[1fr_0.85fr] gap-5">
+              <div className="rounded-[2rem] bg-[#72bf44] p-6 text-white shadow-xl shadow-[#72bf44]/25">
+                <div className="mb-9 flex items-center justify-between">
+                  <div className="rounded-2xl bg-white/20 p-3 backdrop-blur">
+                    <Video className="h-7 w-7" />
+                  </div>
+                  <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">Live LMS</span>
                 </div>
-                <div>
-                  <label htmlFor="password" className="sr-only">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Password"
-                    autoComplete="current-password"
-                    className="w-full h-[56px] bg-[#eeeded] rounded-[25px] px-4 text-[18px] text-[#495057] border-none outline-none focus:ring-2 focus:ring-[#72bf44]/50"
-                  />
-                </div>
-
-                {/* Login button */}
-                <div className="flex justify-center pt-4">
-                  <button
-                    type="submit"
-                    className="font-[family-name:var(--font-poppins)] text-[18px] text-white bg-[#72bf44] hover:bg-[#5ea338] rounded-[15px] px-[60px] py-[20px] cursor-pointer transition-colors"
-                  >
-                    Login
-                  </button>
-                </div>
-              </form>
-
-              {/* Forgot password + support */}
-              <div className="text-center mt-6 text-[14px] leading-[21px] tracking-[0.28px]">
-                <p>
-                  Forgot password, click{" "}
-                  <a
-                    href="/forgot-password"
-                    className="text-[#72bf44] font-semibold hover:underline"
-                  >
-                    this link
-                  </a>
+                <p className="text-sm font-semibold text-white/75">Khong gian hoc truc tuyen</p>
+                <h2 className="mt-2 text-3xl font-black tracking-tight">Bai hoc · Quiz · Trao doi</h2>
+                <p className="mt-6 text-sm font-semibold leading-6 text-white/80">
+                  Dang nhap de xem du lieu hoc tap that cua rieng ban.
                 </p>
-                <p className="mt-2 font-medium">Login support: 028 3836 1663</p>
-                <p>Email: info@gela.edu.vn</p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="rounded-[1.6rem] bg-white p-4 shadow-lg shadow-slate-900/5">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-2xl bg-[#fff7c2] p-3 text-[#9a7600]">
+                      <ShieldCheck className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-400">Bao mat</p>
+                      <p className="text-lg font-black text-slate-900">Du lieu sau dang nhap</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-[1.6rem] bg-white p-4 shadow-lg shadow-slate-900/5">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-2xl bg-emerald-50 p-3 text-[#72bf44]">
+                      <MessageCircle className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-400">Ket noi</p>
+                      <p className="text-lg font-black text-slate-900">Hoc sinh · Giao vien</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-[1.6rem] bg-[#1d2125] p-4 text-white shadow-lg shadow-slate-900/10">
+                  <p className="text-sm font-bold text-white/55">Sau khi dang nhap</p>
+                  <p className="mt-1 font-black">Mo dashboard ca nhan</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+
+        <div className="mx-auto w-full max-w-[480px]">
+          <div className="mb-8 flex items-center justify-center lg:hidden">
+            <Image src="/images/gela-logo.png" alt="GELA Education" width={140} height={68} priority />
+          </div>
+
+          <div className="rounded-[2.5rem] border border-white/70 bg-white/72 p-6 shadow-2xl shadow-emerald-950/12 backdrop-blur-2xl sm:p-8">
+            <div className="mb-8 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#72bf44]/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-[#5ea338]">
+                  <GraduationCap className="h-4 w-4" />
+                  Student portal
+                </p>
+                <h2 className="text-4xl font-black tracking-[-0.05em] text-[#172018]">Chao mung tro lai</h2>
+                <p className="mt-3 text-sm font-medium leading-6 text-slate-500">
+                  Dang nhap de tiep tuc hanh trinh hoc tap cua ban.
+                </p>
+              </div>
+              <div className="hidden rounded-3xl bg-white p-3 shadow-lg shadow-slate-900/5 sm:block">
+                <Image src="/images/gela-logo.png" alt="GELA" width={84} height={40} className="h-auto w-20" />
+              </div>
+            </div>
+
+            {reset ? (
+              <p className="mb-5 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
+                Mat khau da duoc doi thanh cong. Hay dang nhap lai.
+              </p>
+            ) : null}
+
+            {error ? (
+              <p className="mb-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
+                Sai tai khoan hoac mat khau.
+              </p>
+            ) : null}
+
+            <form action={loginAction} className="space-y-4">
+              <div>
+                <label htmlFor="username" className="mb-2 block text-sm font-bold text-slate-700">
+                  Ten dang nhap
+                </label>
+                <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+                  <UserRound className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
+                  <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    placeholder="admin"
+                    autoComplete="username"
+                    required
+                    className="h-full flex-1 bg-transparent text-base font-semibold text-slate-800 outline-none placeholder:text-slate-300"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="password" className="mb-2 block text-sm font-bold text-slate-700">
+                  Mat khau
+                </label>
+                <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+                  <LockKeyhole className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    required
+                    className="h-full flex-1 bg-transparent text-base font-semibold text-slate-800 outline-none placeholder:text-slate-300"
+                  />
+                </div>
+              </div>
+
+              <button
+                id="login-submit"
+                type="submit"
+                className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] text-base font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#72bf44]/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25"
+              >
+                Dang nhap
+                <CheckCircle2 className="h-5 w-5 transition group-hover:scale-110" />
+              </button>
+            </form>
+
+            <div className="mt-6 rounded-3xl bg-[#f6f9f1] p-4 text-sm text-slate-600">
+              <div className="flex items-center gap-3">
+                <div className="rounded-2xl bg-white p-3 text-[#72bf44] shadow-sm">
+                  <Headphones className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-black text-slate-800">Can ho tro dang nhap?</p>
+                  <p className="font-semibold">028 3836 1663 · info@gela.edu.vn</p>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-5 text-center text-sm font-semibold text-slate-500">
+              Quen mat khau?{" "}
+              <a href="/forgot-password" className="font-black text-[#5ea338] hover:underline">
+                Khoi phuc tai day
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

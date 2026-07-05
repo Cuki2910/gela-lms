@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { submitAssignment } from "../actions";
-import { UploadCloud, CheckCircle2, FileText, Trash2, ArrowRight } from "lucide-react";
+import { UploadCloud, CheckCircle2, FileText, Trash2 } from "lucide-react";
 
 interface SubmissionFormProps {
   assignmentId: string;

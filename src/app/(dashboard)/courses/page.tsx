@@ -1,114 +1,164 @@
 import React from "react";
 import Image from "next/image";
-import { BookOpen, GraduationCap, ChevronRight, Star, Bookmark } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, GraduationCap, ChevronRight, Plus } from "lucide-react";
+import type { Metadata } from "next";
 
-export default function CoursesPage() {
-  const courses = [
-    {
-      id: "english-1",
-      title: "Grade 1 English",
-      description: "Học Tiếng Anh giao tiếp sinh động cùng Giáo viên bản ngữ.",
-      image: "/images/logo.png",
-      category: "Tiếng Anh tích hợp",
-      progress: 60,
-      totalLessons: 10,
-      teacher: "Teacher John & Ms. Hoa"
-    },
-    {
-      id: "maths-science-1",
-      title: "Grade 1 Maths & Science",
-      description: "Học môn Toán và môn Khoa học hoàn toàn bằng Tiếng Anh.",
-      image: "/images/logo.png",
-      category: "Toán & Khoa học",
-      progress: 25,
-      totalLessons: 12,
-      teacher: "Teacher Sarah & Ms. Lan"
-    }
-  ];
+import { requireUser, hasRole } from "@/server/auth/session";
+import { getEnrolledCourses, getAllCourses } from "@/features/courses/queries";
+import { enrollAction } from "@/features/courses/actions";
+
+export const metadata: Metadata = {
+  title: "Mon hoc | GELA online",
+};
+
+export default async function CoursesPage() {
+  const user = await requireUser();
+  const isTeacherOrAdmin = hasRole(user, "teacher");
+  const enrolledCourses = await getEnrolledCourses(user.id);
+  const allCourses = isTeacherOrAdmin ? await getAllCourses() : [];
+
+  // Courses not enrolled in (for browsing)
+  const enrolledIds = new Set(enrolledCourses.map((c) => c?.id));
+  const browseCourses = allCourses.filter((c) => !enrolledIds.has(c.id) && c.visible);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div className="mx-auto max-w-7xl space-y-8">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-800 flex items-center gap-2">
-            <GraduationCap className="text-[#72bf44] w-8 h-8" />
-            Lớp Học Của Bé 📚
+          <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight text-slate-900">
+            <GraduationCap className="h-8 w-8 text-[#72bf44]" />
+            Lop Hoc Cua Be 📚
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Chọn một môn học bên dưới để bắt đầu học tập và làm bài tập nhé!
+          <p className="mt-1 text-sm font-semibold text-slate-500">
+            Chon mot mon hoc ben duoi de bat dau hoc tap va lam bai tap nhe!
           </p>
         </div>
-      </div>
-
-      {/* Courses Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {courses.map((course) => (
-          <div 
-            key={course.id}
-            className="bg-white rounded-[30px] border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group"
+        {isTeacherOrAdmin ? (
+          <Link
+            href="/courses/new"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#72bf44] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#72bf44]/20 transition hover:-translate-y-0.5"
           >
-            {/* Cover Section */}
-            <div className="relative h-44 bg-gradient-to-br from-[#e8f5e1] to-[#ccebba] flex items-center justify-center p-6">
-              <div className="bg-white p-4 rounded-3xl shadow-md group-hover:scale-105 transition-transform duration-300">
-                <Image 
-                  src={course.image} 
-                  alt={course.title} 
-                  width={90} 
-                  height={48} 
-                  className="w-auto h-auto"
-                />
-              </div>
-              <span className="absolute top-4 right-4 bg-white/80 backdrop-blur-md text-[#5ea338] text-xs font-bold px-3 py-1 rounded-full">
-                {course.category}
-              </span>
-            </div>
-
-            {/* Course Info */}
-            <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-              <div className="space-y-2">
-                <h3 className="text-xl font-extrabold text-gray-800 group-hover:text-[#72bf44] transition-colors leading-tight">
-                  {course.title}
-                </h3>
-                <p className="text-xs font-semibold text-[#72bf44]">
-                  Giáo viên: {course.teacher}
-                </p>
-                <p className="text-sm text-gray-500 line-clamp-2 pt-1">
-                  {course.description}
-                </p>
-              </div>
-
-              {/* Progress Section */}
-              <div className="space-y-2 pt-4">
-                <div className="flex justify-between text-xs font-bold text-gray-600">
-                  <span>Tiến độ học tập:</span>
-                  <span className="text-[#72bf44]">{course.progress}%</span>
-                </div>
-                <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-[#72bf44] rounded-full transition-all duration-500" 
-                    style={{ width: `${course.progress}%` }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-
-            {/* Course Action */}
-            <div className="px-6 py-4 border-t border-gray-50 bg-gray-50/50 flex justify-between items-center group-hover:bg-[#e8f5e1]/20 transition-colors">
-              <div className="flex items-center gap-1 text-xs text-gray-500 font-bold">
-                <BookOpen className="w-4 h-4 text-[#72bf44]" />
-                <span>{course.totalLessons} bài học</span>
-              </div>
-              <a 
-                href={`/courses/${course.id}`}
-                className="inline-flex items-center gap-1 bg-[#72bf44] hover:bg-[#5ea338] text-white text-sm font-bold px-5 py-2.5 rounded-2xl shadow-sm transition-all"
-              >
-                Vào học <ChevronRight className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        ))}
+            <Plus className="h-4 w-4" />
+            Tao khoa hoc
+          </Link>
+        ) : null}
       </div>
+
+      {/* Enrolled courses */}
+      {enrolledCourses.length > 0 ? (
+        <section className="space-y-5">
+          <p className="text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]">
+            Khoa hoc cua toi
+          </p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {enrolledCourses.map((course) => {
+              if (!course) return null;
+              return (
+                <article
+                  key={course.id}
+                  className="group flex flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-xl shadow-emerald-950/5 transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                >
+                  <div className="relative flex h-40 items-center justify-center bg-gradient-to-br from-[#e8f5e1] to-[#ccebba] p-6">
+                    <div className="rounded-3xl bg-white p-4 shadow-md transition-transform duration-300 group-hover:scale-105">
+                      <Image
+                        src="/images/gela-logo.png"
+                        alt={course.title}
+                        width={90}
+                        height={48}
+                        className="h-auto w-auto"
+                      />
+                    </div>
+                    <span className="absolute right-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#5ea338] backdrop-blur-md">
+                      {course.enrollmentRole === "teacher" ? "Giao vien" : "Hoc sinh"}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between space-y-4 p-6">
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-black leading-tight text-slate-800 transition-colors group-hover:text-[#72bf44]">
+                        {course.title}
+                      </h3>
+                      {course.description ? (
+                        <p className="line-clamp-2 text-sm font-semibold text-slate-500">
+                          {course.description}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex justify-between text-xs font-bold text-slate-600">
+                        <span>Tien do: {course.completedActivities}/{course.totalActivities} bai</span>
+                        <span className="text-[#72bf44]">{course.progress}%</span>
+                      </div>
+                      <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-[#72bf44] transition-all duration-500"
+                          style={{ width: `${course.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-50 bg-slate-50/50 px-6 py-4 transition-colors group-hover:bg-[#e8f5e1]/20">
+                    <div className="flex items-center gap-1 text-xs font-bold text-slate-500">
+                      <BookOpen className="h-4 w-4 text-[#72bf44]" />
+                      <span>{course.totalActivities} bai hoc</span>
+                    </div>
+                    <Link
+                      href={`/courses/${course.id}`}
+                      className="inline-flex items-center gap-1 rounded-2xl bg-[#72bf44] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#5ea338]"
+                    >
+                      Vao hoc <ChevronRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <div className="rounded-[2rem] border border-white/70 bg-white/80 p-12 text-center shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
+          <GraduationCap className="mx-auto h-12 w-12 text-slate-300" />
+          <p className="mt-4 text-lg font-black text-slate-600">Chua co khoa hoc nao</p>
+          <p className="mt-1 text-sm font-semibold text-slate-400">Ban chua duoc ghi danh vao khoa hoc nao.</p>
+        </div>
+      )}
+
+      {/* Browse courses (teachers/admins see unenrolled courses) */}
+      {browseCourses.length > 0 ? (
+        <section className="space-y-5">
+          <p className="text-sm font-black uppercase tracking-[0.24em] text-slate-400">
+            Tat ca khoa hoc
+          </p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {browseCourses.map((course) => (
+              <article
+                key={course.id}
+                className="overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="p-6">
+                  <h3 className="text-lg font-black text-slate-800">{course.title}</h3>
+                  {course.description ? (
+                    <p className="mt-2 line-clamp-2 text-sm text-slate-500">{course.description}</p>
+                  ) : null}
+                </div>
+                <div className="border-t border-slate-50 px-6 py-4">
+                  <form action={enrollAction}>
+                    <input type="hidden" name="courseId" value={course.id} />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-[#72bf44]"
+                    >
+                      Ghi danh
+                    </button>
+                  </form>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

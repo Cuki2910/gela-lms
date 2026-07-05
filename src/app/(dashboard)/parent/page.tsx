@@ -1,10 +1,11 @@
 import React from "react";
 import { getParentStudents, getStudentReportCard } from "@/features/parent/queries";
 import ParentDashboard from "@/features/parent/components/parent-dashboard";
-import { redirect } from "next/navigation";
+import { requireUser } from "@/server/auth/session";
 
 export default async function ParentPage() {
-  const students = await getParentStudents();
+  const user = await requireUser();
+  const students = await getParentStudents(user.id);
 
   if (students.length === 0) {
     return (

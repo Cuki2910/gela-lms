@@ -5,7 +5,7 @@ import { submissions, submissionFiles, assignments } from "@/server/db/schema/as
 import { files } from "@/server/db/schema/files";
 import { eq, and } from "drizzle-orm";
 
-const MOCK_USER_ID = "khang-id";
+import { requireUser } from "@/server/auth/session";
 
 export async function submitAssignment(
   assignmentId: string,
@@ -13,6 +13,8 @@ export async function submitAssignment(
   attachedFiles: Array<{ name: string; size: number; type: string }>
 ) {
   try {
+    const user = await requireUser();
+
     // 1. Verify assignment exists
     const assignment = await db.query.assignments.findFirst({
       where: eq(assignments.id, assignmentId),
@@ -25,7 +27,7 @@ export async function submitAssignment(
     const existingSubmission = await db.query.submissions.findFirst({
       where: and(
         eq(submissions.assignmentId, assignmentId),
-        eq(submissions.userId, MOCK_USER_ID)
+        eq(submissions.userId, user.id)
       ),
     });
 
@@ -52,7 +54,7 @@ export async function submitAssignment(
       await db.insert(submissions).values({
         id: submissionId,
         assignmentId,
-        userId: MOCK_USER_ID,
+        userId: user.id,
         textResponse,
         status: "submitted",
         submittedAt: new Date(),
@@ -67,7 +69,7 @@ export async function submitAssignment(
       // Write mock file info
       await db.insert(files).values({
         id: fileId,
-        uploadedBy: MOCK_USER_ID,
+        uploadedBy: user.id,
         originalName: fileItem.name,
         storageKey,
         fileSize: fileItem.size,

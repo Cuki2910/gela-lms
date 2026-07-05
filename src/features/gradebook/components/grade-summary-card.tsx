@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Star, Award, CheckCircle, ChevronDown, ChevronUp, AlertCircle, FileText } from "lucide-react";
+import { Star, ChevronDown, ChevronUp } from "lucide-react";
 
 interface GradedItem {
   id: string;

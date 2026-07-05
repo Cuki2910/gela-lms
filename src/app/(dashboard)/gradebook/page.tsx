@@ -2,9 +2,11 @@ import React from "react";
 import { getStudentGradesSummary } from "@/features/gradebook/queries";
 import GradeSummaryCard from "@/features/gradebook/components/grade-summary-card";
 import { Award, Star } from "lucide-react";
+import { requireUser } from "@/server/auth/session";
 
 export default async function GradebookPage() {
-  const summaries = await getStudentGradesSummary();
+  const user = await requireUser();
+  const summaries = await getStudentGradesSummary(user.id);
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">

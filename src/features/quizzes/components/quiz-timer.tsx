@@ -10,29 +10,31 @@ interface QuizTimerProps {
 }
 
 export default function QuizTimer({ timeLimit, startedAt, onTimeout }: QuizTimerProps) {
-  const calculateRemaining = () => {
-    const startMs = new Date(startedAt).getTime();
-    const elapsedSeconds = Math.floor((Date.now() - startMs) / 1000);
-    return Math.max(0, timeLimit - elapsedSeconds);
-  };
-
-  const [timeLeft, setTimeLeft] = useState<number>(calculateRemaining());
+  const [timeLeft, setTimeLeft] = useState<number>(timeLimit);
 
   useEffect(() => {
-    // Initial calculate
-    setTimeLeft(calculateRemaining());
+    const calculateRemaining = () => {
+      const startMs = new Date(startedAt).getTime();
+      const elapsedSeconds = Math.floor((Date.now() - startMs) / 1000);
+      return Math.max(0, timeLimit - elapsedSeconds);
+    };
 
-    const interval = setInterval(() => {
+    const tick = () => {
       const remaining = calculateRemaining();
       setTimeLeft(remaining);
 
       if (remaining <= 0) {
-        clearInterval(interval);
         onTimeout();
       }
-    }, 1000);
+    };
 
-    return () => clearInterval(interval);
+    const initial = setTimeout(tick, 0);
+    const interval = setInterval(tick, 1000);
+
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, [timeLimit, startedAt, onTimeout]);
 
   const formatTime = (seconds: number) => {

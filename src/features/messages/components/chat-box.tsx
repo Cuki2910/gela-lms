@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useTransition } from "react";
 import { sendChatMessage } from "../actions";
-import { MessageSquare, Send, Check } from "lucide-react";
+import { Send } from "lucide-react";
 
 interface ChatMessage {
   id: string;
@@ -14,15 +14,17 @@ interface ChatMessage {
 interface ChatBoxProps {
   initialMessages: ChatMessage[];
   chatRoomId: string;
+  currentUserId: string;
 }
 
-export default function ChatBox({ initialMessages, chatRoomId }: ChatBoxProps) {
+export default function ChatBox({ initialMessages, chatRoomId, currentUserId }: ChatBoxProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [inputText, setInputText] = useState("");
   const [isPending, startTransition] = useTransition();
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const localIdRef = useRef(0);
 
-  const MOCK_USER_ID = "khang-id";
+  const CURRENT_USER_ID = currentUserId;
   const TEACHER_USER_ID = "teacher-john-id";
 
   const quickReplies = [
@@ -46,8 +48,8 @@ export default function ChatBox({ initialMessages, chatRoomId }: ChatBoxProps) {
 
     // 1. Immediately append student message to local state
     const studentMsg: ChatMessage = {
-      id: `local-${Date.now()}`,
-      senderId: MOCK_USER_ID,
+      id: `local-${chatRoomId}-${localIdRef.current++}`,
+      senderId: CURRENT_USER_ID,
       messageText: textToSend,
       sentAt: new Date(),
     };
@@ -75,7 +77,7 @@ export default function ChatBox({ initialMessages, chatRoomId }: ChatBoxProps) {
           }
 
           const teacherReply: ChatMessage = {
-            id: `local-reply-${Date.now()}`,
+            id: `local-reply-${chatRoomId}-${localIdRef.current++}`,
             senderId: TEACHER_USER_ID,
             messageText: replyText,
             sentAt: new Date(),
@@ -120,7 +122,7 @@ export default function ChatBox({ initialMessages, chatRoomId }: ChatBoxProps) {
       {/* 2. Messages Log */}
       <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50/50">
         {messages.map((msg) => {
-          const isStudent = msg.senderId === MOCK_USER_ID;
+          const isStudent = msg.senderId === CURRENT_USER_ID;
           return (
             <div 
               key={msg.id}

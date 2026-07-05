@@ -1,18 +1,19 @@
 import React from "react";
 import { getQuizDetails, getActiveAttempt, getAttemptDetails } from "@/features/quizzes/queries";
 import QuizAttemptView from "@/features/quizzes/components/quiz-attempt-view";
+import { requireUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
 
 export default async function QuizAttemptPage({
   params,
 }: {
-  params: { quizId: string };
+  params: Promise<{ quizId: string }>;
 }) {
-  const quizId = params.quizId;
-  const mockUserId = "khang-id"; // Mock student for local testing
+  const { quizId } = await params;
+  const user = await requireUser();
 
   // 1. Fetch active attempt
-  const activeAttempt = await getActiveAttempt(quizId, mockUserId);
+  const activeAttempt = await getActiveAttempt(quizId, user.id);
   if (!activeAttempt) {
     redirect(`/quizzes/${quizId}`);
   }

@@ -1,238 +1,237 @@
 import React from "react";
 import Image from "next/image";
-import { BookOpen, Calendar, Clock, Award, Star, CheckCircle, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  Flame,
+  GraduationCap,
+  Inbox,
+  PlayCircle,
+  Sparkles,
+  Star,
+  Trophy,
+} from "lucide-react";
 
-export default function DashboardPage() {
-  // Mock data for the logged-in student (Khang Nguyễn Phúc)
-  const studentName = "Khang Nguyễn Phúc";
-  const grade = "Lớp 1";
-  
-  const courses = [
-    {
-      id: "english-1",
-      title: "Grade 1 English",
-      description: "Học Tiếng Anh giao tiếp và từ vựng cùng Giáo viên bản ngữ.",
-      image: "/images/logo.png",
-      progress: 60,
-      totalLessons: 10,
-      completedLessons: 6,
-      color: "from-emerald-400 to-green-500",
-      themeColor: "#72bf44"
-    },
-    {
-      id: "maths-science-1",
-      title: "Grade 1 Maths & Science",
-      description: "Luyện tư duy Toán và khám phá Khoa học bằng Tiếng Anh.",
-      image: "/images/logo.png",
-      progress: 25,
-      totalLessons: 12,
-      completedLessons: 3,
-      color: "from-amber-400 to-yellow-500",
-      themeColor: "#ffd101"
-    }
-  ];
+import { requireUser } from "@/server/auth/session";
+import { getEnrolledCourses } from "@/features/courses/queries";
 
-  const tasks = [
-    {
-      id: "task-1",
-      title: "Làm bài trắc nghiệm Từ vựng tuần 35",
-      course: "Grade 1 English",
-      type: "Quiz",
-      dueDate: "Hạn nộp: Ngày mai",
-      timeLeft: "Còn 1 ngày",
-      urgent: true
-    },
-    {
-      id: "task-2",
-      title: "Nộp bài tập Nghe & Nhắc lại (Audio)",
-      course: "Grade 1 English",
-      type: "Homework",
-      dueDate: "Hạn nộp: 3 ngày nữa",
-      timeLeft: "Còn 3 ngày",
-      urgent: false
-    }
-  ];
+const CARD_GRADIENTS = [
+  "from-[#72bf44] to-emerald-500",
+  "from-[#ffd101] to-orange-400",
+  "from-sky-400 to-blue-500",
+  "from-rose-400 to-pink-500",
+];
+
+const today = [
+  { icon: PlayCircle, title: "W35E1 Recap", meta: "Continue lesson", color: "text-[#72bf44]" },
+  { icon: Clock3, title: "Vocabulary quiz", meta: "Due tomorrow", color: "text-orange-500" },
+  { icon: Star, title: "125 stars", meta: "Top 3 this week", color: "text-[#ffd101]" },
+];
+
+export default async function DashboardPage() {
+  const user = await requireUser();
+  const enrolledCourses = await getEnrolledCourses(user.id);
+  const displayName = user?.name ?? user?.email ?? "GELA student";
+  const firstName = displayName.split(/\s+/).pop() ?? displayName;
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "GU";
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* 1. Welcome Banner */}
-      <div className="relative rounded-[30px] overflow-hidden bg-gradient-to-r from-[#72bf44]/90 to-[#5ea338] text-white p-8 md:p-12 shadow-lg">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="space-y-4 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-1.5 rounded-full text-sm font-semibold">
-              <Star className="w-4 h-4 text-[#ffd101] fill-[#ffd101]" />
-              <span>Chào mừng bạn đến với GELA online!</span>
+    <div className="space-y-8">
+      <section className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#72bf44] via-emerald-500 to-[#3f9d38] p-6 text-white shadow-2xl shadow-[#72bf44]/25 md:p-9">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
+          <div className="absolute bottom-0 right-8 hidden h-56 w-56 rounded-[3rem] bg-[#ffd101]/90 shadow-2xl shadow-yellow-900/10 md:block rotate-6" />
+          <div className="absolute bottom-10 right-16 hidden md:block">
+            <div className="relative grid h-36 w-36 place-items-center rounded-[2rem] bg-white text-slate-900 shadow-xl">
+              <GraduationCap className="h-16 w-16 text-[#72bf44]" />
+              <div className="absolute -right-4 -top-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#ffd101] text-xl shadow-lg">*</div>
+              <div className="absolute -bottom-4 -left-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-xl font-black shadow-lg">A+</div>
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight">
-              Chào học sinh, <br />
-              <span className="text-[#ffd101] font-extrabold">{studentName}</span>! 🌟
-            </h1>
-            <p className="text-white/80 text-lg md:text-xl max-w-xl">
-              Hôm nay chúng ta tiếp tục hành trình khám phá tri thức mới nhé. Cố gắng hết mình để nhận thêm nhiều ngôi sao vàng!
-            </p>
           </div>
-          
-          {/* Avatar box */}
-          <div className="flex flex-col items-center gap-2 bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/20 shadow-inner">
-            <div className="w-24 h-24 rounded-full bg-[#ffd101] flex items-center justify-center text-3xl font-bold text-gray-800 border-4 border-white shadow-md">
-              KN
+
+          <div className="relative z-10 max-w-2xl space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black shadow-inner ring-1 ring-white/25 backdrop-blur">
+              <Sparkles className="h-4 w-4 fill-[#ffd101] text-[#ffd101]" />
+              Your Bridge to International Success
             </div>
-            <div className="text-center mt-2">
-              <span className="font-semibold text-lg block">{studentName}</span>
-              <span className="text-xs bg-white/25 px-3 py-0.5 rounded-full font-medium">{grade}</span>
+            <div className="space-y-3">
+              <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
+                Hello {firstName},
+                <span className="block text-[#ffd101]">what will you learn today?</span>
+              </h1>
+              <p className="max-w-xl text-base font-semibold leading-7 text-white/85 md:text-lg">
+                Review lessons, take quizzes, track stars, and continue your GELA online journey.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-black text-[#3f9d38] shadow-xl shadow-emerald-950/10 transition hover:-translate-y-1">
+                Continue learning <ArrowRight className="h-4 w-4" />
+              </button>
+              <button className="inline-flex items-center gap-2 rounded-2xl bg-white/16 px-5 py-3 text-sm font-black text-white ring-1 ring-white/25 backdrop-blur transition hover:-translate-y-1 hover:bg-white/24">
+                Weekly plan <CalendarDays className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* 2. Left Column: My Courses */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-              <BookOpen className="text-[#72bf44] w-6 h-6" />
-              Môn học của mình 📚
-            </h2>
-            <a href="/courses" className="text-[#72bf44] hover:text-[#5ea338] font-semibold flex items-center gap-1 text-sm transition-colors">
-              Xem tất cả <ArrowRight className="w-4 h-4" />
-            </a>
+        <aside className="rounded-[2.5rem] border border-white/70 bg-white/80 p-6 shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#72bf44]">Student</p>
+              <h2 className="mt-1 text-2xl font-black text-slate-900">{displayName}</h2>
+            </div>
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#ffd101] text-lg font-black shadow-lg shadow-yellow-500/20">{initials}</div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {courses.map((course) => (
-              <div 
-                key={course.id} 
-                className="bg-white rounded-[25px] border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden group"
-              >
-                <div className="p-6 space-y-4">
-                  {/* Course Header/Logo */}
-                  <div className="flex justify-between items-start">
-                    <div className="bg-[#e8f5e1] p-3 rounded-2xl group-hover:scale-105 transition-transform">
-                      <Image 
-                        src={course.image} 
-                        alt={course.title} 
-                        width={40} 
-                        height={22}
-                        className="w-auto h-auto"
-                      />
-                    </div>
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#e8f5e1] text-[#5ea338]">
-                      Lớp 1
-                    </span>
-                  </div>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {[
+              ["Year", "2025-2026"],
+              ["Grade", "Grade 1"],
+            ].map(([label, value]) => (
+              <button key={label} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5">
+                <span>
+                  <span className="block text-[11px] font-black uppercase text-slate-400">{label}</span>
+                  <span className="block text-sm font-black text-slate-800">{value}</span>
+                </span>
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              </button>
+            ))}
+          </div>
 
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-gray-800 group-hover:text-[#72bf44] transition-colors">
-                      {course.title}
-                    </h3>
-                    <p className="text-sm text-gray-500 line-clamp-2">
-                      {course.description}
-                    </p>
-                  </div>
-
-                  {/* Progress Section */}
-                  <div className="space-y-2 pt-2">
-                    <div className="flex justify-between text-xs font-semibold text-gray-600">
-                      <span>Bài đã học: {course.completedLessons}/{course.totalLessons}</span>
-                      <span className="text-[#72bf44]">{course.progress}%</span>
-                    </div>
-                    <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-[#72bf44] to-[#72bf44]/70 rounded-full transition-all duration-500" 
-                        style={{ width: `${course.progress}%` }}
-                      ></div>
-                    </div>
-                  </div>
+          <div className="mt-6 space-y-3">
+            {today.map((item) => (
+              <div key={item.title} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                <div className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-sm">
+                  <item.icon className={`h-5 w-5 ${item.color}`} />
                 </div>
-
-                {/* Card Action */}
-                <div className="border-t border-gray-50 bg-gray-50/50 px-6 py-4 flex justify-between items-center group-hover:bg-[#e8f5e1]/30 transition-colors">
-                  <span className="text-xs text-gray-500 font-medium">Bấm vào để học tiếp</span>
-                  <a 
-                    href={`/courses/${course.id}`} 
-                    className="p-2 rounded-full bg-white text-[#72bf44] shadow-sm group-hover:bg-[#72bf44] group-hover:text-white transition-colors"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
+                <div>
+                  <p className="text-sm font-black text-slate-800">{item.title}</p>
+                  <p className="text-xs font-semibold text-slate-500">{item.meta}</p>
                 </div>
               </div>
             ))}
           </div>
+        </aside>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]">My courses</p>
+              <h2 className="mt-1 text-3xl font-black tracking-tight text-slate-900">My learning paths</h2>
+            </div>
+            <Link href="/courses" className="hidden items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-black text-white shadow-lg transition hover:-translate-y-1 md:inline-flex">
+              View all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {enrolledCourses.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-slate-300 bg-slate-50/50 px-8 py-16 text-center">
+              <Inbox className="h-12 w-12 text-slate-300" />
+              <h3 className="mt-4 text-lg font-black text-slate-700">Chưa có khóa học nào</h3>
+              <p className="mt-2 max-w-sm text-sm font-semibold text-slate-500">Bé chưa được đăng ký vào khóa học nào. Hãy liên hệ GELA để bắt đầu hành trình học tập nhé!</p>
+              <Link href="/courses" className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#72bf44] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:-translate-y-1">
+                Khám phá khóa học <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {enrolledCourses.map((course, idx) => (
+              <article key={course.id} className="group overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-xl shadow-emerald-950/5 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-950/10">
+                <div className={`relative h-36 bg-gradient-to-br ${CARD_GRADIENTS[idx % CARD_GRADIENTS.length]} p-5 text-white`}>
+                  <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/20" />
+                  <div className="relative flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-black text-white/75">GELA Online</p>
+                      <h3 className="mt-1 text-3xl font-black tracking-tight">{course.title}</h3>
+                    </div>
+                    <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/90 shadow-lg backdrop-blur">
+                      <Image src="/images/gela-logo.png" alt="GELA" width={42} height={24} className="h-auto w-auto" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-5 p-5">
+                  <p className="text-sm font-semibold leading-6 text-slate-500">{course.description || "Khóa học trên hệ thống GELA Online."}</p>
+                  <div className="flex items-center gap-4">
+                    <div className="relative grid h-20 w-20 place-items-center rounded-full bg-slate-100">
+                      <div className="absolute inset-0 rounded-full" style={{ background: `conic-gradient(#72bf44 ${course.progress * 3.6}deg, #e2e8f0 0deg)` }} />
+                      <div className="relative grid h-14 w-14 place-items-center rounded-full bg-white text-sm font-black text-slate-900">{course.progress}%</div>
+                    </div>
+                    <div className="grid flex-1 grid-cols-2 gap-3">
+                      <div className="rounded-2xl bg-emerald-50 p-3">
+                        <BookOpen className="h-4 w-4 text-[#72bf44]" />
+                        <p className="mt-1 text-lg font-black text-slate-900">{course.totalActivities}</p>
+                        <p className="text-[11px] font-bold text-slate-500">bài học</p>
+                      </div>
+                      <div className="rounded-2xl bg-yellow-50 p-3">
+                        <Trophy className="h-4 w-4 text-yellow-500" />
+                        <p className="mt-1 text-lg font-black text-slate-900">{course.completedActivities}</p>
+                        <p className="text-[11px] font-bold text-slate-500">hoàn thành</p>
+                      </div>
+                    </div>
+                  </div>
+                  <Link href={`/courses/${course.id}`} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-[#72bf44]">
+                    Start learning <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          )}
         </div>
 
-        {/* 3. Right Column: Tasks and Calendar */}
-        <div className="space-y-8">
-          {/* Tasks/Checklist */}
-          <div className="bg-white rounded-[25px] p-6 border border-gray-100 shadow-sm space-y-6">
-            <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-              <CheckCircle className="text-[#72bf44] w-5 h-5" />
-              Bài tập tuần này 📝
-            </h2>
+        <aside className="space-y-5">
+          <div className="rounded-[2rem] bg-gradient-to-br from-[#ffd101] to-amber-300 p-6 shadow-xl shadow-yellow-500/15">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-black uppercase tracking-[0.18em] text-slate-700/70">Leaderboard</p>
+                <h3 className="mt-1 text-2xl font-black text-slate-900">Top 3 this week</h3>
+              </div>
+              <Trophy className="h-12 w-12 text-white drop-shadow" />
+            </div>
+            <div className="mt-5 rounded-3xl bg-white/55 p-4 backdrop-blur">
+              <div className="flex items-center justify-between text-sm font-black text-slate-800">
+                <span>{displayName}</span>
+                <span>125 stars</span>
+              </div>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/70">
+                <div className="h-full w-3/4 rounded-full bg-[#72bf44]" />
+              </div>
+            </div>
+          </div>
 
-            <div className="space-y-4">
-              {tasks.map((task) => (
-                <div 
-                  key={task.id} 
-                  className={`p-4 rounded-2xl border transition-all ${
-                    task.urgent 
-                      ? "bg-red-50/30 border-red-100 hover:border-red-200" 
-                      : "bg-gray-50/30 border-gray-100 hover:border-gray-200"
-                  }`}
-                >
-                  <div className="flex justify-between items-start gap-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                      task.type === "Quiz" 
-                        ? "bg-purple-100 text-purple-700" 
-                        : "bg-blue-100 text-blue-700"
-                    }`}>
-                      {task.type}
-                    </span>
-                    <span className={`text-xs font-semibold ${task.urgent ? "text-red-500" : "text-gray-500"}`}>
-                      {task.timeLeft}
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-gray-800 mt-2 text-sm line-clamp-1">
-                    {task.title}
-                  </h4>
-                  <div className="flex justify-between items-center mt-3 text-xs text-gray-500">
-                    <span>{task.course}</span>
-                    <a 
-                      href={task.type === "Quiz" ? "/quizzes/quiz-1" : "/assignments/assign-1"} 
-                      className="text-[#72bf44] font-bold hover:underline"
-                    >
-                      Làm bài
-                    </a>
-                  </div>
+          <div className="rounded-[2rem] border border-white/70 bg-white/85 p-6 shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-black text-slate-900">Today checklist</h3>
+              <Flame className="h-6 w-6 text-orange-500" />
+            </div>
+            <div className="mt-5 space-y-3">
+              {[
+                "Review Week 35 lesson",
+                "Complete vocabulary quiz",
+                "Check teacher feedback",
+              ].map((item, index) => (
+                <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                  <CheckCircle2 className={`h-5 w-5 ${index === 0 ? "text-[#72bf44]" : "text-slate-300"}`} />
+                  <span className="text-sm font-bold text-slate-700">{item}</span>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* Simple encouraging award box */}
-          <div className="bg-gradient-to-br from-[#ffd101] to-[#ffd101]/80 rounded-[25px] p-6 text-gray-800 shadow-sm relative overflow-hidden group">
-            <div className="absolute right-[-20px] bottom-[-20px] opacity-15 group-hover:scale-110 transition-transform duration-300">
-              <Award className="w-40 h-40" />
-            </div>
-            
-            <div className="space-y-4 relative z-10">
-              <div className="bg-white/30 w-12 h-12 rounded-2xl flex items-center justify-center">
-                <Award className="w-6 h-6 text-gray-800" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-bold text-lg">Bảng Danh Dự 🏆</h3>
-                <p className="text-xs text-gray-700 font-medium">
-                  Khang đã tích lũy được <b>125 Ngôi sao</b> trong tuần này. Đứng Top 3 của lớp!
-                </p>
-              </div>
-              <div className="flex gap-1.5 pt-1">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} className="w-5 h-5 text-white fill-white animate-bounce" style={{ animationDelay: `${s * 0.15}s` }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        </aside>
+      </section>
     </div>
   );
 }

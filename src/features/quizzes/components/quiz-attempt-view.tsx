@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import { saveQuizResponses, submitQuizAttempt } from "../actions";
 import QuizTimer from "./quiz-timer";
 import QuizNavigation from "./quiz-navigation";
 import QuestionRenderer from "./question-renderer";
-import { Star, Award, CheckCircle, AlertTriangle, ArrowRight } from "lucide-react";
+import { Star, Award, ArrowRight } from "lucide-react";
 
 interface Option {
   id: string;
@@ -41,7 +41,6 @@ export default function QuizAttemptView({
   startedAt,
   initialResponses,
 }: QuizAttemptViewProps) {
-  const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [responses, setResponses] = useState(initialResponses);
   const [isPending, startTransition] = useTransition();
@@ -176,12 +175,12 @@ export default function QuizAttemptView({
         </div>
 
         <div className="pt-4">
-          <a
+          <Link
             href="/"
             className="w-full h-14 bg-[#72bf44] hover:bg-[#5ea338] text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md transition-colors"
           >
             Quay lại trang chủ <ArrowRight className="w-5 h-5" />
-          </a>
+          </Link>
         </div>
       </div>
     );

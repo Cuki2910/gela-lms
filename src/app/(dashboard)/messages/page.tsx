@@ -2,8 +2,10 @@ import React from "react";
 import { getDirectChatMessages } from "@/features/messages/queries";
 import ChatBox from "@/features/messages/components/chat-box";
 import { MessageSquare } from "lucide-react";
+import { requireUser } from "@/server/auth/session";
 
 export default async function MessagesPage() {
+  const user = await requireUser();
   const messages = await getDirectChatMessages("room-1");
   const formattedMessages = messages.map((msg) => ({
     id: msg.id,
@@ -25,7 +27,7 @@ export default async function MessagesPage() {
         </p>
       </div>
 
-      <ChatBox initialMessages={formattedMessages} chatRoomId="room-1" />
+      <ChatBox initialMessages={formattedMessages} chatRoomId="room-1" currentUserId={user.id} />
     </div>
   );
 }

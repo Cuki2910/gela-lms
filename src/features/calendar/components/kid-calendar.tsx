@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Info } from "lucide-react";
+import { Calendar as CalendarIcon, Info } from "lucide-react";
 
 interface CalendarEvent {
   id: string;

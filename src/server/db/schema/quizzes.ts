@@ -1,8 +1,10 @@
 import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { activities } from "./lessons";
 import { users } from "./users";
 
 export const quizzes = sqliteTable("quizzes", {
   id: text("id").primaryKey(),
+  activityId: text("activity_id").references(() => activities.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description"),
   timeLimit: integer("time_limit"), // in seconds

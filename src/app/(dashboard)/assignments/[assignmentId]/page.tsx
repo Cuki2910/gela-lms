@@ -1,16 +1,19 @@
 import React from "react";
 import { getAssignmentDetails, getStudentSubmission } from "@/features/assignments/queries";
 import SubmissionForm from "@/features/assignments/components/submission-form";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FileText, Calendar, ShieldCheck, CheckCircle2, Bookmark, ArrowLeft } from "lucide-react";
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/server/auth/session";
 
 export default async function AssignmentPage({
   params,
 }: {
-  params: { assignmentId: string };
+  params: Promise<{ assignmentId: string }>;
 }) {
-  const assignmentId = params.assignmentId;
+  const { assignmentId } = await params;
+  const user = await requireUser();
 
   // 1. Fetch assignment details
   const assignment = await getAssignmentDetails(assignmentId);
@@ -19,7 +22,7 @@ export default async function AssignmentPage({
   }
 
   // 2. Fetch submission if exists
-  const submission = await getStudentSubmission(assignmentId);
+  const submission = await getStudentSubmission(assignment.id, user.id);
 
   // Revalidate handler for client success trigger
   const handleSuccessAction = async () => {
@@ -43,12 +46,12 @@ export default async function AssignmentPage({
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
       {/* Navigation Header */}
       <div className="flex items-center gap-4">
-        <a 
-          href="/courses" 
+        <Link
+          href="/courses"
           className="p-3 bg-white hover:bg-gray-100 text-gray-600 rounded-2xl border border-gray-100 shadow-sm transition-all"
         >
           <ArrowLeft className="w-5 h-5" />
-        </a>
+        </Link>
         <div>
           <span className="text-xs font-bold text-[#72bf44] uppercase tracking-wider">Bài tập về nhà</span>
           <h1 className="text-2xl md:text-3xl font-extrabold text-gray-800 leading-none mt-1">
@@ -149,7 +152,7 @@ export default async function AssignmentPage({
                     <div className="bg-white/80 p-4 rounded-2xl border border-[#ffd101]/30 sm:col-span-2 space-y-1">
                       <span className="text-[10px] font-bold text-gray-400 block uppercase">Lời nhận xét của cô:</span>
                       <p className="text-sm font-bold text-gray-700 leading-relaxed italic">
-                        "{submission.feedback || "Con làm bài rất tốt, tiếp tục phát huy nhé!"}"
+                        {submission.feedback || "Con làm bài rất tốt, tiếp tục phát huy nhé!"}
                       </p>
                     </div>
                   </div>

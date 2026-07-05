@@ -17,14 +17,14 @@ export const lessons = sqliteTable("lessons", {
   activityId: text("activity_id").notNull().references(() => activities.id, { onDelete: "cascade" }),
   contentHtml: text("content_html"),
   videoUrl: text("video_url"),
-  videoDuration: integer("video_duration"), // seconds
-  estimatedTime: integer("estimated_time"), // minutes
+  videoDuration: integer("video_duration"),
+  estimatedTime: integer("estimated_time"),
 });
 
 export const activityCompletion = sqliteTable("activity_completion", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   activityId: text("activity_id").notNull().references(() => activities.id, { onDelete: "cascade" }),
-  status: text("status").notNull().default("complete"), // 'incomplete' | 'complete'
+  status: text("status").notNull().default("complete"),
   completedAt: integer("completed_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });

@@ -1,196 +1,250 @@
 import React from "react";
-import Image from "next/image";
-import { ArrowLeft, PlayCircle, FileText, CheckCircle2, Circle, AlertCircle, HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, Circle, Plus, BookOpen, FileText, Trophy } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-export default function CourseDetailPage({
+import { requireUser, hasRole } from "@/server/auth/session";
+import { getCourseWithSections, getEnrollment } from "@/features/courses/queries";
+import { addSectionAction, addActivityAction } from "@/features/courses/actions";
+
+export const metadata: Metadata = {
+  title: "Chi tiet khoa hoc | GELA online",
+};
+
+const activityIcons: Record<string, typeof BookOpen> = {
+  lesson: BookOpen,
+  quiz: Trophy,
+  assignment: FileText,
+};
+
+const activityHref = (act: { id: string; type: string }) => {
+  if (act.type === "quiz") return `/quizzes/${act.id}`;
+  if (act.type === "assignment") return `/assignments/${act.id}`;
+  return `/lessons/${act.id}`;
+};
+
+export default async function CourseDetailPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const courseTitle = params.courseId === "english-1" ? "Grade 1 English" : "Grade 1 Maths & Science";
-  
-  // Mock data for lessons within Grade 1 English
-  const lessons = [
-    {
-      id: "lesson-1",
-      week: "Tuần 34",
-      title: "Lesson 2: Daily Routines & Actions",
-      progress: "4 / 4",
-      completed: true,
-      activities: [
-        { id: "act-1", title: "Video bài giảng: Daily Actions 🎥", type: "video", done: true },
-        { id: "act-2", title: "Flashcard ôn tập từ vựng 📇", type: "document", done: true },
-        { id: "act-3", title: "Bài tập thực hành: Match the Words 📝", type: "assignment", done: true },
-        { id: "act-4", title: "Trắc nghiệm ngắn: Daily Routines 🏆", type: "quiz", done: true }
-      ]
-    },
-    {
-      id: "lesson-2",
-      week: "Tuần 35",
-      title: "Lesson 1: In the Classroom",
-      progress: "2 / 4",
-      completed: false,
-      activities: [
-        { id: "act-5", title: "Video bài giảng: Classroom objects 🎥", type: "video", done: true },
-        { id: "act-6", title: "Đọc sách giáo khoa trang 45-48 📖", type: "document", done: true },
-        { id: "act-7", title: "Bài tập về nhà: Draw your Classroom 📝", type: "assignment", done: false },
-        { id: "act-8", title: "Trắc nghiệm từ vựng: School items 🏆", type: "quiz", done: false }
-      ]
-    },
-    {
-      id: "lesson-3",
-      week: "Tuần 35",
-      title: "Lesson 2: Speaking practice - Asking for things",
-      progress: "0 / 3",
-      completed: false,
-      activities: [
-        { id: "act-9", title: "Video hội thoại mẫu: 'May I borrow...' 🎥", type: "video", done: false },
-        { id: "act-10", title: "Mẫu câu đàm thoại 🗣️", type: "document", done: false },
-        { id: "act-11", title: "Ghi âm bài đọc hội thoại (Audio) 🎧", type: "assignment", done: false }
-      ]
-    }
-  ];
+  const { courseId } = await params;
+  const user = await requireUser();
+  const course = await getCourseWithSections(courseId, user.id);
+  if (!course) notFound();
+
+  const enrollment = await getEnrollment(user.id, courseId);
+  const isTeacher = hasRole(user, "teacher");
+  const canEdit = isTeacher || enrollment?.role === "teacher";
+
+  const totalActivities = course.sections.reduce((sum, s) => sum + s.totalCount, 0);
+  const completedActivities = course.sections.reduce((sum, s) => sum + s.completedCount, 0);
+  const progress = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      {/* Navigation Header */}
+    <div className="mx-auto max-w-6xl space-y-8">
+      {/* Header */}
       <div className="flex items-center gap-4">
-        <a 
-          href="/courses" 
-          className="p-3 bg-white hover:bg-gray-100 text-gray-600 rounded-2xl border border-gray-100 shadow-sm transition-all"
+        <Link
+          href="/courses"
+          className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition-all hover:bg-slate-100"
         >
-          <ArrowLeft className="w-5 h-5" />
-        </a>
-        <div>
-          <span className="text-xs font-bold text-[#72bf44] uppercase tracking-wider">Khóa học của tôi</span>
-          <h1 className="text-3xl font-extrabold text-gray-800 leading-none mt-1">
-            {courseTitle} 📚
+          <ArrowLeft className="h-5 w-5 text-slate-600" />
+        </Link>
+        <div className="flex-1">
+          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">Khoa hoc</span>
+          <h1 className="mt-1 text-3xl font-black leading-none text-slate-800">
+            {course.title}
           </h1>
+        </div>
+        <div className="hidden items-center gap-3 md:flex">
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-[#72bf44]">
+            {completedActivities}/{totalActivities} bai
+          </span>
+          <span className="rounded-full bg-[#ffd101]/20 px-3 py-1 text-xs font-black text-amber-700">
+            {progress}%
+          </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Lesson Path list */}
-        <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-xl font-bold text-gray-800">
-            Hành trình học tập của bé 🗺️
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        {/* Left: Sections & Activities */}
+        <div className="space-y-6 lg:col-span-2">
+          <h2 className="text-xl font-black text-slate-800">
+            Hanh trinh hoc tap 🗺️
           </h2>
 
           <div className="space-y-6">
-            {lessons.map((lesson, idx) => (
-              <div 
-                key={lesson.id}
-                className={`bg-white rounded-[30px] border p-6 shadow-sm transition-all ${
-                  lesson.completed 
-                    ? "border-green-100 bg-gradient-to-br from-white to-green-50/10" 
-                    : "border-gray-100"
+            {course.sections.map((section) => (
+              <div
+                key={section.id}
+                className={`rounded-[2rem] border bg-white p-6 shadow-sm transition-all ${
+                  section.completedCount === section.totalCount && section.totalCount > 0
+                    ? "border-green-100 bg-gradient-to-br from-white to-green-50/10"
+                    : "border-slate-100"
                 }`}
               >
-                {/* Lesson Header */}
-                <div className="flex justify-between items-start border-b border-gray-50 pb-4 mb-4">
+                {/* Section Header */}
+                <div className="mb-4 flex items-start justify-between border-b border-slate-50 pb-4">
                   <div>
-                    <span className="text-xs font-extrabold text-[#72bf44] bg-[#e8f5e1] px-3 py-1 rounded-full">
-                      {lesson.week}
-                    </span>
-                    <h3 className="text-lg font-bold text-gray-800 mt-2">
-                      {lesson.title}
-                    </h3>
+                    <h3 className="text-lg font-bold text-slate-800">{section.title}</h3>
+                    {section.summary ? (
+                      <p className="mt-1 text-sm text-slate-500">{section.summary}</p>
+                    ) : null}
                   </div>
-                  
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-500">
-                      Đã xong: {lesson.progress}
+                    <span className="text-xs font-bold text-slate-500">
+                      {section.completedCount}/{section.totalCount}
                     </span>
-                    {lesson.completed ? (
-                      <CheckCircle2 className="w-6 h-6 text-[#72bf44] fill-green-100" />
+                    {section.completedCount === section.totalCount && section.totalCount > 0 ? (
+                      <CheckCircle2 className="h-6 w-6 fill-green-100 text-[#72bf44]" />
                     ) : (
-                      <Circle className="w-6 h-6 text-gray-300" />
+                      <Circle className="h-6 w-6 text-slate-300" />
                     )}
                   </div>
                 </div>
 
-                {/* Activities list */}
+                {/* Activities */}
                 <div className="space-y-3">
-                  {lesson.activities.map((act) => (
-                    <div 
-                      key={act.id}
-                      className="flex justify-between items-center p-3.5 bg-gray-50/50 rounded-2xl border border-gray-100/50 hover:bg-white hover:shadow-md transition-all group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`p-1.5 rounded-full ${
-                          act.done ? "text-green-600 bg-green-100" : "text-gray-400 bg-gray-100"
-                        }`}>
-                          {act.done ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : (
-                            <Circle className="w-4 h-4" />
-                          )}
-                        </div>
-                        <span className={`text-sm font-semibold transition-colors ${
-                          act.done ? "text-gray-500 line-through" : "text-gray-700 group-hover:text-[#72bf44]"
-                        }`}>
-                          {act.title}
-                        </span>
-                      </div>
-
-                      {/* Action buttons based on type */}
-                      <a 
-                        href="#" 
-                        className={`text-xs font-bold px-4 py-2 rounded-xl transition-all ${
-                          act.done 
-                            ? "bg-gray-100 text-gray-400 cursor-default" 
-                            : "bg-[#72bf44] text-white hover:bg-[#5ea338] shadow-sm"
-                        }`}
+                  {section.activities.map((act) => {
+                    const Icon = activityIcons[act.type] ?? BookOpen;
+                    return (
+                      <div
+                        key={act.id}
+                        className="group flex items-center justify-between rounded-2xl border border-slate-100/50 bg-slate-50/50 p-3.5 transition-all hover:bg-white hover:shadow-md"
                       >
-                        {act.done ? "Xem lại" : "Học ngay"}
-                      </a>
-                    </div>
-                  ))}
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`rounded-full p-1.5 ${
+                              act.completed ? "bg-green-100 text-green-600" : "bg-slate-100 text-slate-400"
+                            }`}
+                          >
+                            {act.completed ? (
+                              <CheckCircle2 className="h-4 w-4" />
+                            ) : (
+                              <Icon className="h-4 w-4" />
+                            )}
+                          </div>
+                          <span
+                            className={`text-sm font-semibold transition-colors ${
+                              act.completed
+                                ? "text-slate-500 line-through"
+                                : "text-slate-700 group-hover:text-[#72bf44]"
+                            }`}
+                          >
+                            {act.title}
+                          </span>
+                        </div>
+                        <Link
+                          href={activityHref(act)}
+                          className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                            act.completed
+                              ? "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                              : "bg-[#72bf44] text-white shadow-sm hover:bg-[#5ea338]"
+                          }`}
+                        >
+                          {act.completed ? "Xem lai" : "Hoc ngay"}
+                        </Link>
+                      </div>
+                    );
+                  })}
                 </div>
+
+                {/* Teacher: Add activity */}
+                {canEdit ? (
+                  <form action={addActivityAction} className="mt-4 flex items-center gap-2">
+                    <input type="hidden" name="sectionId" value={section.id} />
+                    <input type="hidden" name="courseId" value={courseId} />
+                    <input
+                      name="title"
+                      type="text"
+                      placeholder="Ten bai hoc moi..."
+                      required
+                      className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-[#72bf44]"
+                    />
+                    <select
+                      name="type"
+                      className="h-10 rounded-xl border border-slate-200 bg-white px-2 text-sm font-semibold"
+                    >
+                      <option value="lesson">Bai hoc</option>
+                      <option value="quiz">Quiz</option>
+                      <option value="assignment">Bai tap</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-[#72bf44] hover:text-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </form>
+                ) : null}
               </div>
             ))}
           </div>
+
+          {/* Teacher: Add section */}
+          {canEdit ? (
+            <form action={addSectionAction} className="flex items-center gap-3">
+              <input type="hidden" name="courseId" value={courseId} />
+              <input
+                name="title"
+                type="text"
+                placeholder="Ten phan moi (vd: Tuan 36 — Lesson 1)..."
+                required
+                className="h-12 flex-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
+              />
+              <button
+                type="submit"
+                className="flex h-12 items-center gap-2 rounded-2xl bg-slate-900 px-5 text-sm font-black text-white transition hover:bg-[#72bf44]"
+              >
+                <Plus className="h-4 w-4" />
+                Them phan
+              </button>
+            </form>
+          ) : null}
         </div>
 
-        {/* Right Column: Statistics & Achievements */}
+        {/* Right: Stats */}
         <div className="space-y-6">
-          <div className="bg-white rounded-[30px] p-6 border border-gray-100 shadow-sm space-y-6">
-            <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3">
-              Thành Tích Của Bé 🏆
+          <div className="rounded-[2rem] border border-white/70 bg-white p-6 shadow-xl shadow-emerald-950/5">
+            <h3 className="border-b border-slate-50 pb-3 text-xl font-black text-slate-800">
+              Thanh Tich 🏆
             </h3>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 bg-[#e8f5e1] p-4 rounded-2xl">
-                <div className="bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-sm">
-                  <CheckCircle2 className="w-5 h-5 text-[#72bf44]" />
+            <div className="mt-5 space-y-4">
+              <div className="flex items-center gap-4 rounded-2xl bg-[#e8f5e1] p-4">
+                <div className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm">
+                  <CheckCircle2 className="h-5 w-5 text-[#72bf44]" />
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-gray-400 block">Hoàn thành</span>
-                  <span className="text-sm font-extrabold text-gray-700">6 / 10 Bài học</span>
+                  <span className="block text-[10px] font-bold uppercase text-slate-400">Hoan thanh</span>
+                  <span className="text-sm font-black text-slate-700">
+                    {completedActivities} / {totalActivities} Bai hoc
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 bg-amber-50 p-4 rounded-2xl">
-                <div className="bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-sm">
-                  <HelpCircle className="w-5 h-5 text-amber-500" />
+              <div className="rounded-2xl bg-slate-50 p-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-bold text-slate-500">Tien do</span>
+                  <span className="font-black text-[#72bf44]">{progress}%</span>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-gray-400 block">Bài tập chưa làm</span>
-                  <span className="text-sm font-extrabold text-gray-700">2 Bài tập</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 bg-red-50 p-4 rounded-2xl">
-                <div className="bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-sm">
-                  <AlertCircle className="w-5 h-5 text-red-500" />
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-gray-400 block">Bài kiểm tra sắp tới</span>
-                  <span className="text-sm font-extrabold text-gray-700">1 bài test tuần</span>
+                <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
+                  <div
+                    className="h-full rounded-full bg-[#72bf44] transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
                 </div>
               </div>
             </div>
           </div>
+
+          {course.description ? (
+            <div className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-sm">
+              <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-400">Mo ta</h3>
+              <p className="text-sm font-semibold leading-6 text-slate-600">{course.description}</p>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

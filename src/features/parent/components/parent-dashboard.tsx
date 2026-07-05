@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { User, Award, BookOpen, Star, Calendar, MessageSquare, ShieldCheck, ChevronRight } from "lucide-react";
+import { User, Award, BookOpen, Star, Calendar, MessageSquare, ChevronRight } from "lucide-react";
 
 interface LinkedStudent {
   id: string;

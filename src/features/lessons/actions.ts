@@ -4,10 +4,12 @@ import { db } from "@/server/db";
 import { activityCompletion, activities } from "@/server/db/schema/lessons";
 import { and, eq } from "drizzle-orm";
 
-const MOCK_USER_ID = "khang-id";
+import { requireUser } from "@/server/auth/session";
 
 export async function completeActivity(activityId: string) {
   try {
+    const user = await requireUser();
+
     // 1. Verify activity exists
     const activity = await db.query.activities.findFirst({
       where: eq(activities.id, activityId),
@@ -20,7 +22,7 @@ export async function completeActivity(activityId: string) {
     const existingCompletion = await db.query.activityCompletion.findFirst({
       where: and(
         eq(activityCompletion.activityId, activityId),
-        eq(activityCompletion.userId, MOCK_USER_ID)
+        eq(activityCompletion.userId, user.id)
       ),
     });
 
@@ -32,7 +34,7 @@ export async function completeActivity(activityId: string) {
     const completionId = `comp-${Date.now()}`;
     await db.insert(activityCompletion).values({
       id: completionId,
-      userId: MOCK_USER_ID,
+      userId: user.id,
       activityId,
       status: "complete",
       completedAt: new Date(),
