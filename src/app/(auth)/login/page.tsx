@@ -15,8 +15,8 @@ import Image from "next/image";
 import { loginAction } from "@/features/auth/actions";
 
 export const metadata: Metadata = {
-  title: "Dang nhap | GELA online",
-  description: "Dang nhap GELA LMS de tiep tuc hoc tap, lam quiz va theo doi tien do.",
+  title: "Log in | GELA online",
+  description: "Log in to GELA LMS to continue learning, take quizzes and track your progress.",
 };
 
 export default async function LoginPage({
@@ -47,16 +47,16 @@ export default async function LoginPage({
           <div className="absolute left-4 top-28 max-w-[600px]">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#1d2125] px-4 py-2 text-sm font-bold text-white shadow-xl shadow-slate-900/15">
               <Sparkles className="h-4 w-4 text-[#ffd101]" />
-              LMS moi cho hoc sinh GELA
+              GELA student learning platform
             </p>
             <h1 className="text-6xl font-black leading-[0.98] tracking-[-0.06em] text-[#172018]">
-              Hoc vui hon.
+              Learn smarter.
               <span className="block bg-gradient-to-r from-[#72bf44] via-[#59aa33] to-[#ffd101] bg-clip-text text-transparent">
-                Tien bo ro hon.
+                Progress faster.
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg font-medium leading-8 text-slate-600">
-              Theo doi bai hoc, lam quiz, nhan thong bao va xem ket qua trong mot khong gian hoc tap than thien, hien dai.
+              Track lessons, take quizzes, get notifications and view results in a friendly, modern learning space.
             </p>
           </div>
 
@@ -73,7 +73,7 @@ export default async function LoginPage({
                 <p className="text-sm font-semibold text-white/75">Khong gian hoc truc tuyen</p>
                 <h2 className="mt-2 text-3xl font-black tracking-tight">Bai hoc · Quiz · Trao doi</h2>
                 <p className="mt-6 text-sm font-semibold leading-6 text-white/80">
-                  Dang nhap de xem du lieu hoc tap that cua rieng ban.
+                  Log in to view your personal learning data.
                 </p>
               </div>
 
@@ -84,8 +84,8 @@ export default async function LoginPage({
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-slate-400">Bao mat</p>
-                      <p className="text-lg font-black text-slate-900">Du lieu sau dang nhap</p>
+                      <p className="text-sm font-bold text-slate-400">Secure</p>
+                      <p className="text-lg font-black text-slate-900">Data after login</p>
                     </div>
                   </div>
                 </div>
@@ -95,14 +95,14 @@ export default async function LoginPage({
                       <MessageCircle className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-slate-400">Ket noi</p>
-                      <p className="text-lg font-black text-slate-900">Hoc sinh · Giao vien</p>
+                      <p className="text-sm font-bold text-slate-400">Connected</p>
+                      <p className="text-lg font-black text-slate-900">Students · Teachers</p>
                     </div>
                   </div>
                 </div>
                 <div className="rounded-[1.6rem] bg-[#1d2125] p-4 text-white shadow-lg shadow-slate-900/10">
-                  <p className="text-sm font-bold text-white/55">Sau khi dang nhap</p>
-                  <p className="mt-1 font-black">Mo dashboard ca nhan</p>
+                  <p className="text-sm font-bold text-white/55">After login</p>
+                  <p className="mt-1 font-black">Open personal dashboard</p>
                 </div>
               </div>
             </div>
@@ -121,9 +121,9 @@ export default async function LoginPage({
                   <GraduationCap className="h-4 w-4" />
                   Student portal
                 </p>
-                <h2 className="text-4xl font-black tracking-[-0.05em] text-[#172018]">Chao mung tro lai</h2>
+                <h2 className="text-4xl font-black tracking-[-0.05em] text-[#172018]">Welcome back</h2>
                 <p className="mt-3 text-sm font-medium leading-6 text-slate-500">
-                  Dang nhap de tiep tuc hanh trinh hoc tap cua ban.
+                  Log in to continue your learning journey.
                 </p>
               </div>
               <div className="hidden rounded-3xl bg-white p-3 shadow-lg shadow-slate-900/5 sm:block">
@@ -133,7 +133,7 @@ export default async function LoginPage({
 
             {reset ? (
               <p className="mb-5 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-                Mat khau da duoc doi thanh cong. Hay dang nhap lai.
+                Password changed successfully. Please log in again.
               </p>
             ) : null}
 
@@ -146,7 +146,7 @@ export default async function LoginPage({
             <form action={loginAction} className="space-y-4">
               <div>
                 <label htmlFor="username" className="mb-2 block text-sm font-bold text-slate-700">
-                  Ten dang nhap
+                  Username
                 </label>
                 <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
                   <UserRound className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
@@ -164,7 +164,7 @@ export default async function LoginPage({
 
               <div>
                 <label htmlFor="password" className="mb-2 block text-sm font-bold text-slate-700">
-                  Mat khau
+                  Password
                 </label>
                 <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
                   <LockKeyhole className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
@@ -185,7 +185,7 @@ export default async function LoginPage({
                 type="submit"
                 className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] text-base font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#72bf44]/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25"
               >
-                Dang nhap
+                Log in
                 <CheckCircle2 className="h-5 w-5 transition group-hover:scale-110" />
               </button>
             </form>
@@ -196,16 +196,16 @@ export default async function LoginPage({
                   <Headphones className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-black text-slate-800">Can ho tro dang nhap?</p>
+                  <p className="font-black text-slate-800">Need help logging in?</p>
                   <p className="font-semibold">028 3836 1663 · info@gela.edu.vn</p>
                 </div>
               </div>
             </div>
 
             <p className="mt-5 text-center text-sm font-semibold text-slate-500">
-              Quen mat khau?{" "}
+              Forgot your password?{" "}
               <a href="/forgot-password" className="font-black text-[#5ea338] hover:underline">
-                Khoi phuc tai day
+                Reset it here
               </a>
             </p>
           </div>

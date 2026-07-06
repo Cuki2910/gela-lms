@@ -2,34 +2,16 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Award,
   Bell,
-  BookOpen,
-  Calendar,
-  Fullscreen,
   Globe2,
-  HelpCircle,
-  Home,
   LogOut,
-  Mail,
   Search,
-  Settings,
   ShieldCheck,
-  User,
 } from "lucide-react";
 
+import BottomNav from "@/components/layout/bottom-nav";
 import { requireUser, hasRole } from "@/server/auth/session";
 import { logoutAction } from "@/features/auth/actions";
-
-const navItems = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/gradebook", label: "Stars", icon: Award },
-  { href: "/courses", label: "Courses", icon: BookOpen },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/messages", label: "Mail", icon: Mail },
-  { href: "/profile", label: "Profile", icon: User },
-  { href: "/", label: "Help", icon: HelpCircle },
-];
 
 export default async function DashboardLayout({
   children,
@@ -123,25 +105,7 @@ export default async function DashboardLayout({
         {children}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-4 z-50 mx-auto flex w-[min(92vw,680px)] items-center justify-between rounded-[2rem] border border-white/70 bg-white/80 p-2 shadow-2xl shadow-emerald-950/15 backdrop-blur-2xl">
-        {navItems.map(({ href, label, icon: Icon }, index) => (
-          <Link
-            key={label}
-            href={href}
-            className={`group grid h-12 w-12 place-items-center rounded-2xl transition hover:-translate-y-1 hover:bg-[#72bf44] hover:text-white ${index === 0 ? "bg-[#72bf44] text-white shadow-lg shadow-[#72bf44]/30" : "text-slate-500"}`}
-            aria-label={label}
-          >
-            {label === "Courses" ? <Fullscreen className="hidden" aria-hidden="true" /> : null}
-            <Icon className="h-5 w-5" />
-          </Link>
-        ))}
-        <Link href="/" className="grid h-12 w-12 place-items-center rounded-2xl text-slate-500 transition hover:-translate-y-1 hover:bg-[#72bf44] hover:text-white" aria-label="Fullscreen">
-          <Fullscreen className="h-5 w-5" />
-        </Link>
-        <Link href="/profile" className="grid h-12 w-12 place-items-center rounded-2xl text-slate-500 transition hover:-translate-y-1 hover:bg-[#72bf44] hover:text-white" aria-label="Settings">
-          <Settings className="h-5 w-5" />
-        </Link>
-      </nav>
+      <BottomNav />
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { getCourseWithSections, getEnrollment } from "@/features/courses/queries
 import { addSectionAction, addActivityAction } from "@/features/courses/actions";
 
 export const metadata: Metadata = {
-  title: "Chi tiet khoa hoc | GELA online",
+  title: "Course detail | GELA online",
 };
 
 const activityIcons: Record<string, typeof BookOpen> = {
@@ -53,14 +53,14 @@ export default async function CourseDetailPage({
           <ArrowLeft className="h-5 w-5 text-slate-600" />
         </Link>
         <div className="flex-1">
-          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">Khoa hoc</span>
+          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">Course</span>
           <h1 className="mt-1 text-3xl font-black leading-none text-slate-800">
             {course.title}
           </h1>
         </div>
         <div className="hidden items-center gap-3 md:flex">
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-[#72bf44]">
-            {completedActivities}/{totalActivities} bai
+            {completedActivities}/{totalActivities} activities
           </span>
           <span className="rounded-full bg-[#ffd101]/20 px-3 py-1 text-xs font-black text-amber-700">
             {progress}%
@@ -72,7 +72,7 @@ export default async function CourseDetailPage({
         {/* Left: Sections & Activities */}
         <div className="space-y-6 lg:col-span-2">
           <h2 className="text-xl font-black text-slate-800">
-            Hanh trinh hoc tap 🗺️
+            Learning path 🗺️
           </h2>
 
           <div className="space-y-6">
@@ -144,7 +144,7 @@ export default async function CourseDetailPage({
                               : "bg-[#72bf44] text-white shadow-sm hover:bg-[#5ea338]"
                           }`}
                         >
-                          {act.completed ? "Xem lai" : "Hoc ngay"}
+                          {act.completed ? "Review" : "Start"}
                         </Link>
                       </div>
                     );
@@ -159,7 +159,7 @@ export default async function CourseDetailPage({
                     <input
                       name="title"
                       type="text"
-                      placeholder="Ten bai hoc moi..."
+                      placeholder="New activity title..."
                       required
                       className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-[#72bf44]"
                     />
@@ -167,9 +167,9 @@ export default async function CourseDetailPage({
                       name="type"
                       className="h-10 rounded-xl border border-slate-200 bg-white px-2 text-sm font-semibold"
                     >
-                      <option value="lesson">Bai hoc</option>
+                      <option value="lesson">Lesson</option>
                       <option value="quiz">Quiz</option>
-                      <option value="assignment">Bai tap</option>
+                      <option value="assignment">Assignment</option>
                     </select>
                     <button
                       type="submit"
@@ -190,7 +190,7 @@ export default async function CourseDetailPage({
               <input
                 name="title"
                 type="text"
-                placeholder="Ten phan moi (vd: Tuan 36 — Lesson 1)..."
+                placeholder="New section title (e.g. Week 36 — Lesson 1)..."
                 required
                 className="h-12 flex-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
               />
@@ -199,7 +199,7 @@ export default async function CourseDetailPage({
                 className="flex h-12 items-center gap-2 rounded-2xl bg-slate-900 px-5 text-sm font-black text-white transition hover:bg-[#72bf44]"
               >
                 <Plus className="h-4 w-4" />
-                Them phan
+                Add section
               </button>
             </form>
           ) : null}
@@ -209,7 +209,7 @@ export default async function CourseDetailPage({
         <div className="space-y-6">
           <div className="rounded-[2rem] border border-white/70 bg-white p-6 shadow-xl shadow-emerald-950/5">
             <h3 className="border-b border-slate-50 pb-3 text-xl font-black text-slate-800">
-              Thanh Tich 🏆
+              Progress 🏆
             </h3>
             <div className="mt-5 space-y-4">
               <div className="flex items-center gap-4 rounded-2xl bg-[#e8f5e1] p-4">
@@ -217,16 +217,16 @@ export default async function CourseDetailPage({
                   <CheckCircle2 className="h-5 w-5 text-[#72bf44]" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-slate-400">Hoan thanh</span>
+                  <span className="block text-[10px] font-bold uppercase text-slate-400">Completed</span>
                   <span className="text-sm font-black text-slate-700">
-                    {completedActivities} / {totalActivities} Bai hoc
+                    {completedActivities} / {totalActivities} Activities
                   </span>
                 </div>
               </div>
 
               <div className="rounded-2xl bg-slate-50 p-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-500">Tien do</span>
+                  <span className="font-bold text-slate-500">Progress</span>
                   <span className="font-black text-[#72bf44]">{progress}%</span>
                 </div>
                 <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
@@ -241,7 +241,7 @@ export default async function CourseDetailPage({
 
           {course.description ? (
             <div className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-sm">
-              <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-400">Mo ta</h3>
+              <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-400">Description</h3>
               <p className="text-sm font-semibold leading-6 text-slate-600">{course.description}</p>
             </div>
           ) : null}

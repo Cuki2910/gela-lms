@@ -9,7 +9,7 @@ import { getEnrolledCourses, getAllCourses } from "@/features/courses/queries";
 import { enrollAction } from "@/features/courses/actions";
 
 export const metadata: Metadata = {
-  title: "Mon hoc | GELA online",
+  title: "Courses | GELA online",
 };
 
 export default async function CoursesPage() {
@@ -28,10 +28,10 @@ export default async function CoursesPage() {
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight text-slate-900">
             <GraduationCap className="h-8 w-8 text-[#72bf44]" />
-            Lop Hoc Cua Be 📚
+            My Classes 📚
           </h1>
           <p className="mt-1 text-sm font-semibold text-slate-500">
-            Chon mot mon hoc ben duoi de bat dau hoc tap va lam bai tap nhe!
+            Choose a course below to start learning and completing activities.
           </p>
         </div>
         {isTeacherOrAdmin ? (
@@ -40,7 +40,7 @@ export default async function CoursesPage() {
             className="inline-flex items-center gap-2 rounded-2xl bg-[#72bf44] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#72bf44]/20 transition hover:-translate-y-0.5"
           >
             <Plus className="h-4 w-4" />
-            Tao khoa hoc
+            Create course
           </Link>
         ) : null}
       </div>
@@ -49,7 +49,7 @@ export default async function CoursesPage() {
       {enrolledCourses.length > 0 ? (
         <section className="space-y-5">
           <p className="text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]">
-            Khoa hoc cua toi
+            My courses
           </p>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {enrolledCourses.map((course) => {
@@ -70,7 +70,7 @@ export default async function CoursesPage() {
                       />
                     </div>
                     <span className="absolute right-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#5ea338] backdrop-blur-md">
-                      {course.enrollmentRole === "teacher" ? "Giao vien" : "Hoc sinh"}
+                      {course.enrollmentRole === "teacher" ? "Teacher" : "Student"}
                     </span>
                   </div>
 
@@ -88,7 +88,7 @@ export default async function CoursesPage() {
 
                     <div className="space-y-2 pt-2">
                       <div className="flex justify-between text-xs font-bold text-slate-600">
-                        <span>Tien do: {course.completedActivities}/{course.totalActivities} bai</span>
+                        <span>Progress: {course.completedActivities}/{course.totalActivities} activities</span>
                         <span className="text-[#72bf44]">{course.progress}%</span>
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
@@ -103,13 +103,13 @@ export default async function CoursesPage() {
                   <div className="flex items-center justify-between border-t border-slate-50 bg-slate-50/50 px-6 py-4 transition-colors group-hover:bg-[#e8f5e1]/20">
                     <div className="flex items-center gap-1 text-xs font-bold text-slate-500">
                       <BookOpen className="h-4 w-4 text-[#72bf44]" />
-                      <span>{course.totalActivities} bai hoc</span>
+                      <span>{course.totalActivities} activities</span>
                     </div>
                     <Link
                       href={`/courses/${course.id}`}
                       className="inline-flex items-center gap-1 rounded-2xl bg-[#72bf44] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#5ea338]"
                     >
-                      Vao hoc <ChevronRight className="h-4 w-4" />
+                      Enter <ChevronRight className="h-4 w-4" />
                     </Link>
                   </div>
                 </article>
@@ -120,8 +120,8 @@ export default async function CoursesPage() {
       ) : (
         <div className="rounded-[2rem] border border-white/70 bg-white/80 p-12 text-center shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
           <GraduationCap className="mx-auto h-12 w-12 text-slate-300" />
-          <p className="mt-4 text-lg font-black text-slate-600">Chua co khoa hoc nao</p>
-          <p className="mt-1 text-sm font-semibold text-slate-400">Ban chua duoc ghi danh vao khoa hoc nao.</p>
+          <p className="mt-4 text-lg font-black text-slate-600">No courses yet</p>
+          <p className="mt-1 text-sm font-semibold text-slate-400">You are not enrolled in any courses yet.</p>
         </div>
       )}
 
@@ -129,7 +129,7 @@ export default async function CoursesPage() {
       {browseCourses.length > 0 ? (
         <section className="space-y-5">
           <p className="text-sm font-black uppercase tracking-[0.24em] text-slate-400">
-            Tat ca khoa hoc
+            All courses
           </p>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {browseCourses.map((course) => (
@@ -150,7 +150,7 @@ export default async function CoursesPage() {
                       type="submit"
                       className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-[#72bf44]"
                     >
-                      Ghi danh
+                      Enroll
                     </button>
                   </form>
                 </div>

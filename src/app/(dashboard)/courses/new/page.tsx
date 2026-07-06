@@ -6,7 +6,7 @@ import { requireRole } from "@/server/auth/session";
 import { createCourseAction } from "@/features/courses/actions";
 
 export const metadata: Metadata = {
-  title: "Tao khoa hoc | GELA online",
+  title: "Create course | GELA online",
 };
 
 export default async function NewCoursePage() {
@@ -22,8 +22,8 @@ export default async function NewCoursePage() {
           <ArrowLeft className="h-5 w-5 text-slate-600" />
         </Link>
         <div>
-          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">Khoa hoc moi</span>
-          <h1 className="mt-1 text-3xl font-black text-slate-900">Tao khoa hoc</h1>
+          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">New course</span>
+          <h1 className="mt-1 text-3xl font-black text-slate-900">Create course</h1>
         </div>
       </div>
 
@@ -32,26 +32,26 @@ export default async function NewCoursePage() {
           <div className="space-y-4">
             <div>
               <label htmlFor="title" className="mb-2 block text-sm font-bold text-slate-700">
-                Ten khoa hoc
+                Course title
               </label>
               <input
                 id="title"
                 name="title"
                 type="text"
                 required
-                placeholder="vd: Grade 2 English"
+                placeholder="e.g. Grade 2 English"
                 className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
               />
             </div>
             <div>
               <label htmlFor="description" className="mb-2 block text-sm font-bold text-slate-700">
-                Mo ta
+                Description
               </label>
               <textarea
                 id="description"
                 name="description"
                 rows={4}
-                placeholder="Mo ta ngan gon ve khoa hoc..."
+                placeholder="Short description of the course..."
                 className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
               />
             </div>
@@ -63,7 +63,7 @@ export default async function NewCoursePage() {
           className="flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] px-6 text-sm font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5"
         >
           <BookOpen className="h-4 w-4" />
-          Tao khoa hoc
+          Create course
         </button>
       </form>
     </div>
