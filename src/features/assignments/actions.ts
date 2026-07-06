@@ -3,9 +3,13 @@
 import { db } from "@/server/db";
 import { submissions, submissionFiles, assignments } from "@/server/db/schema/assignments";
 import { files } from "@/server/db/schema/files";
+import { activityCompletion } from "@/server/db/schema/lessons";
 import { eq, and } from "drizzle-orm";
 
 import { requireUser } from "@/server/auth/session";
+import { getCourseIdForActivity, requireCourseAccess } from "@/features/courses/access";
+import { invalidateUserLearningCache } from "@/features/learning-cache";
+import { allowsFileType, MAX_MOCK_FILES } from "./file-validation";
 
 export async function submitAssignment(
   assignmentId: string,
@@ -16,17 +20,33 @@ export async function submitAssignment(
     const user = await requireUser();
 
     // 1. Verify assignment exists
-    const assignment = await db.query.assignments.findFirst({
+    let assignment = await db.query.assignments.findFirst({
       where: eq(assignments.id, assignmentId),
     });
     if (!assignment) {
+      assignment = await db.query.assignments.findFirst({
+        where: eq(assignments.activityId, assignmentId),
+      });
+    }
+    if (!assignment) {
       return { success: false, error: "Assignment not found" };
+    }
+    const courseId = await getCourseIdForActivity(assignment.activityId);
+    if (!courseId) return { success: false, error: "Assignment not found" };
+    await requireCourseAccess(user.id, courseId);
+
+    if (attachedFiles.length > MAX_MOCK_FILES) {
+      return { success: false, error: "Too many files" };
+    }
+    const maxFileSize = assignment.maxFileSize ?? 10485760;
+    if (attachedFiles.some((fileItem) => fileItem.size > maxFileSize || !allowsFileType(assignment.allowedFileTypes, fileItem))) {
+      return { success: false, error: "Invalid file" };
     }
 
     // 2. Check if already submitted
     const existingSubmission = await db.query.submissions.findFirst({
       where: and(
-        eq(submissions.assignmentId, assignmentId),
+        eq(submissions.assignmentId, assignment.id),
         eq(submissions.userId, user.id)
       ),
     });
@@ -53,7 +73,7 @@ export async function submitAssignment(
     } else {
       await db.insert(submissions).values({
         id: submissionId,
-        assignmentId,
+        assignmentId: assignment.id,
         userId: user.id,
         textResponse,
         status: "submitted",
@@ -61,7 +81,23 @@ export async function submitAssignment(
       });
     }
 
-    // 4. Register mock files in files table and link to submission
+    const existingCompletion = await db.query.activityCompletion.findFirst({
+      where: and(
+        eq(activityCompletion.activityId, assignment.activityId),
+        eq(activityCompletion.userId, user.id)
+      ),
+    });
+    if (!existingCompletion) {
+      await db.insert(activityCompletion).values({
+        id: `comp-${Date.now()}`,
+        userId: user.id,
+        activityId: assignment.activityId,
+        status: "complete",
+        completedAt: new Date(),
+      });
+    }
+
+    // ponytail: metadata-only mock upload; replace this path with S3/R2 storage when real uploads land.
     for (const fileItem of attachedFiles) {
       const fileId = `file-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
       const storageKey = `uploads/${fileId}-${fileItem.name}`;
@@ -85,6 +121,7 @@ export async function submitAssignment(
       });
     }
 
+    invalidateUserLearningCache(user.id, ["courses"], ["courses"]);
     return { success: true };
   } catch (error) {
     console.error("Error in submitAssignment:", error);

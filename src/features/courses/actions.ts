@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { db } from "@/server/db";
@@ -8,6 +8,8 @@ import { courses, courseSections, enrollments } from "@/server/db/schema/courses
 import { activities } from "@/server/db/schema/lessons";
 import { requireRole, requireUser } from "@/server/auth/session";
 import { generateId } from "@/lib/crypto";
+import { getCourseIdForSection, getVisibleCourse, requireCourseRole } from "./access";
+import { invalidateUserLearningCache } from "@/features/learning-cache";
 
 export async function createCourseAction(formData: FormData) {
   const user = await requireRole("teacher");
@@ -34,15 +36,17 @@ export async function createCourseAction(formData: FormData) {
     status: "active",
   });
 
+  invalidateUserLearningCache(user.id, ["courses", "calendar"], ["courses"]);
   redirect(`/courses/${id}`);
 }
 
 export async function addSectionAction(formData: FormData) {
-  await requireRole("teacher");
+  const user = await requireRole("teacher");
   const courseId = String(formData.get("courseId") ?? "");
   const title = String(formData.get("title") ?? "").trim();
 
   if (!courseId || !title) return;
+  await requireCourseRole(user.id, courseId, ["teacher"]);
 
   // Get max sort order
   const last = await db
@@ -60,17 +64,21 @@ export async function addSectionAction(formData: FormData) {
     sortOrder: nextOrder,
   });
 
+  invalidateUserLearningCache(user.id, [], ["courses"]);
   redirect(`/courses/${courseId}`);
 }
 
 export async function addActivityAction(formData: FormData) {
-  await requireRole("teacher");
+  const user = await requireRole("teacher");
   const sectionId = String(formData.get("sectionId") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const type = String(formData.get("type") ?? "lesson");
   const courseId = String(formData.get("courseId") ?? "");
 
   if (!sectionId || !title) return;
+  const sectionCourseId = await getCourseIdForSection(sectionId);
+  if (!sectionCourseId || (courseId && courseId !== sectionCourseId)) redirect("/courses");
+  await requireCourseRole(user.id, sectionCourseId, ["teacher"]);
 
   const last = await db
     .select({ sortOrder: activities.sortOrder })
@@ -88,21 +96,21 @@ export async function addActivityAction(formData: FormData) {
     sortOrder: nextOrder,
   });
 
-  redirect(`/courses/${courseId}`);
+  invalidateUserLearningCache(user.id, [], ["courses"]);
+  redirect(`/courses/${sectionCourseId}`);
 }
 
 export async function enrollAction(formData: FormData) {
   const user = await requireUser();
   const courseId = String(formData.get("courseId") ?? "");
   if (!courseId) return;
+  const course = await getVisibleCourse(courseId);
+  if (!course) redirect("/courses");
 
   // Check not already enrolled
-  const existing = (await db
-    .select()
-    .from(enrollments)
-    .where(eq(enrollments.courseId, courseId))
-    .all())
-    .find((e) => e.userId === user.id);
+  const existing = await db.query.enrollments.findFirst({
+    where: and(eq(enrollments.userId, user.id), eq(enrollments.courseId, courseId)),
+  });
 
   if (existing) redirect(`/courses/${courseId}`);
 
@@ -114,5 +122,6 @@ export async function enrollAction(formData: FormData) {
     status: "active",
   });
 
+  invalidateUserLearningCache(user.id, ["courses", "calendar"], ["courses"]);
   redirect(`/courses/${courseId}`);
 }

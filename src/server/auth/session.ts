@@ -1,70 +1,37 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { auth } from "@/server/auth/auth";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
 
-const SESSION_COOKIE = "gela_session";
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
-const SECRET = process.env.AUTH_SECRET ?? "gela-local-dev-secret";
+export const getCurrentUser = cache(async () => {
+  const session = await auth();
+  if (!session?.user?.id) return null;
 
-function sign(value: string) {
-  return createHmac("sha256", SECRET).update(value).digest("base64url");
-}
+  const user = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      image: users.image,
+      phone: users.phone,
+      status: users.status,
+      roleId: users.roleId,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt,
+    })
+    .from(users)
+    .where(eq(users.id, session.user.id))
+    .get();
+  if (!user || user.status !== "active") return null;
 
-function seal(userId: string) {
-  const payload = Buffer.from(JSON.stringify({ userId })).toString("base64url");
-  return `${payload}.${sign(payload)}`;
-}
-
-function unseal(value?: string) {
-  if (!value) return null;
-
-  const [payload, signature] = value.split(".");
-  if (!payload || !signature) return null;
-
-  const expected = sign(payload);
-  const a = Buffer.from(signature);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-
-  try {
-    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { userId?: string };
-  } catch {
-    return null;
-  }
-}
-
-export async function createSession(userId: string) {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, seal(userId), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_MAX_AGE,
-    path: "/",
-  });
-}
-
-export async function destroySession() {
-  const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE);
-}
-
-export async function getCurrentUser() {
-  const cookieStore = await cookies();
-  const session = unseal(cookieStore.get(SESSION_COOKIE)?.value);
-  if (!session?.userId) return null;
-
-  return db.query.users.findFirst({
-    where: eq(users.id, session.userId),
-  });
-}
+  return user;
+});
 
 export async function requireUser() {
   const user = await getCurrentUser();

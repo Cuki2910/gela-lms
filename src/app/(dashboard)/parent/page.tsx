@@ -19,7 +19,10 @@ export default async function ParentPage() {
   }
 
   // Fetch report card of the first linked student (Khang Nguyễn Phúc)
-  const reportCard = await getStudentReportCard(students[0].id);
+  const reportCard = await getStudentReportCard(user.id, students[0].id);
+  if (!reportCard) {
+    return null;
+  }
 
   return (
     <ParentDashboard

@@ -1,122 +1,147 @@
+import { unstable_cache } from "next/cache";
+import { and, eq } from "drizzle-orm";
+
+import { GRADES_TAG, userGradesTag } from "@/features/learning-cache";
 import { db } from "@/server/db";
-import { quizAttempts, quizzes } from "@/server/db/schema/quizzes";
-import { submissions } from "@/server/db/schema/assignments";
-import { courses, courseSections, enrollments } from "@/server/db/schema/courses";
+import { assignments, submissions } from "@/server/db/schema/assignments";
+import { courseSections, courses, enrollments } from "@/server/db/schema/courses";
 import { activities } from "@/server/db/schema/lessons";
-import { eq, and } from "drizzle-orm";
+import { quizAttempts, quizzes } from "@/server/db/schema/quizzes";
 import { calculateCourseGrade, GradeEntry } from "./calculator";
 
-export async function getStudentGradesSummary(userId: string) {
-  const enrolled = await db.query.enrollments.findMany({
-    where: and(eq(enrollments.userId, userId), eq(enrollments.status, "active")),
-  });
+type GradeItem = {
+  id: string;
+  name: string;
+  type: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  feedback: string;
+};
 
-  const summaries = [];
+type MutableSummary = {
+  courseTitle: string;
+  gradeEntries: GradeEntry[];
+  items: GradeItem[];
+};
 
-  for (const enrollment of enrolled) {
-    const crs = await db.query.courses.findFirst({
-      where: eq(courses.id, enrollment.courseId),
-    });
-    if (!crs) continue;
-    const gradeEntries: GradeEntry[] = [];
-    const gradedItemsList: Array<{
-      id: string;
-      name: string;
-      type: string;
-      score: number;
-      maxScore: number;
-      percentage: number;
-      feedback: string;
-    }> = [];
+async function getStudentGradesSummaryUncached(userId: string) {
+  const [quizRows, submissionRows] = await Promise.all([
+    db
+      .select({
+        courseId: courses.id,
+        courseTitle: courses.title,
+        id: quizAttempts.id,
+        name: quizzes.title,
+        score: quizAttempts.pointsEarned,
+        maxScore: quizAttempts.maxScore,
+        percentage: quizAttempts.score,
+      })
+      .from(quizAttempts)
+      .innerJoin(quizzes, eq(quizAttempts.quizId, quizzes.id))
+      .innerJoin(activities, eq(quizzes.activityId, activities.id))
+      .innerJoin(courseSections, eq(activities.sectionId, courseSections.id))
+      .innerJoin(courses, eq(courseSections.courseId, courses.id))
+      .innerJoin(
+        enrollments,
+        and(
+          eq(enrollments.courseId, courses.id),
+          eq(enrollments.userId, userId),
+          eq(enrollments.status, "active")
+        )
+      )
+      .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.status, "submitted"), eq(quizzes.visible, true)))
+      .all(),
+    db
+      .select({
+        courseId: courses.id,
+        courseTitle: courses.title,
+        id: submissions.id,
+        name: activities.title,
+        score: submissions.grade,
+        maxScore: assignments.maxGrade,
+        feedback: submissions.feedback,
+      })
+      .from(submissions)
+      .innerJoin(assignments, eq(submissions.assignmentId, assignments.id))
+      .innerJoin(activities, eq(assignments.activityId, activities.id))
+      .innerJoin(courseSections, eq(activities.sectionId, courseSections.id))
+      .innerJoin(courses, eq(courseSections.courseId, courses.id))
+      .innerJoin(
+        enrollments,
+        and(
+          eq(enrollments.courseId, courses.id),
+          eq(enrollments.userId, userId),
+          eq(enrollments.status, "active")
+        )
+      )
+      .where(and(eq(submissions.userId, userId), eq(submissions.status, "graded")))
+      .all(),
+  ]);
 
-    const sections = await db.query.courseSections.findMany({
-      where: eq(courseSections.courseId, crs.id),
-    });
-    const sectionIds = new Set(sections.map((s) => s.id));
-    const courseActivities = await db.query.activities.findMany();
-    const activityIds = new Set(courseActivities.filter((a) => sectionIds.has(a.sectionId)).map((a) => a.id));
+  const summaries = new Map<string, MutableSummary>();
 
-    // Find quiz attempts for this course
-    const quizList = (await db.query.quizzes.findMany({
-      where: eq(quizzes.visible, true),
-    })).filter((q) => q.activityId && activityIds.has(q.activityId));
+  function summaryFor(courseId: string, courseTitle: string) {
+    const existing = summaries.get(courseId);
+    if (existing) return existing;
 
-    for (const q of quizList) {
-      const attempts = await db.query.quizAttempts.findMany({
-        where: and(
-          eq(quizAttempts.quizId, q.id),
-          eq(quizAttempts.userId, userId),
-          eq(quizAttempts.status, "submitted")
-        ),
-      });
-
-      attempts.forEach((att) => {
-        if (att.score !== null && att.pointsEarned !== null && att.maxScore !== null) {
-          gradeEntries.push({
-            score: Number(att.pointsEarned),
-            maxScore: Number(att.maxScore),
-            weight: 40.0,
-          });
-          gradedItemsList.push({
-            id: att.id,
-            name: q.title,
-            type: "Trắc nghiệm 🏆",
-            score: Number(att.pointsEarned),
-            maxScore: Number(att.maxScore),
-            percentage: Number(att.score),
-            feedback: "Hệ thống tự động chấm điểm.",
-          });
-        }
-      });
-    }
-
-    // Find assignment submissions for this course
-    const assignmentList = (await db.query.assignments.findMany()).filter((a) => activityIds.has(a.activityId));
-
-    for (const a of assignmentList) {
-      const act = await db.query.activities.findFirst({
-        where: eq(activities.id, a.activityId),
-      });
-
-      const subs = await db.query.submissions.findMany({
-        where: and(
-          eq(submissions.assignmentId, a.id),
-          eq(submissions.userId, userId),
-          eq(submissions.status, "graded")
-        ),
-      });
-
-      subs.forEach((sub) => {
-        if (sub.grade !== null && a.maxGrade !== null) {
-          gradeEntries.push({
-            score: Number(sub.grade),
-            maxScore: Number(a.maxGrade),
-            weight: 60.0,
-          });
-          gradedItemsList.push({
-            id: sub.id,
-            name: act?.title || "Bài tập về nhà",
-            type: "Tự luận 📝",
-            score: Number(sub.grade),
-            maxScore: Number(a.maxGrade),
-            percentage: (Number(sub.grade) / Number(a.maxGrade)) * 100,
-            feedback: sub.feedback || "Tuyệt vời!",
-          });
-        }
-      });
-    }
-
-    const calculated = calculateCourseGrade(gradeEntries);
-
-    if (gradeEntries.length > 0) {
-      summaries.push({
-        courseId: crs.id,
-        courseTitle: crs.title,
-        ...calculated,
-        items: gradedItemsList,
-      });
-    }
+    const summary: MutableSummary = { courseTitle, gradeEntries: [], items: [] };
+    summaries.set(courseId, summary);
+    return summary;
   }
 
-  return summaries;
+  for (const row of quizRows) {
+    if (row.score === null || row.maxScore === null || row.percentage === null) continue;
+
+    const score = Number(row.score);
+    const maxScore = Number(row.maxScore);
+    const summary = summaryFor(row.courseId, row.courseTitle);
+    summary.gradeEntries.push({ score, maxScore, weight: 40.0 });
+    summary.items.push({
+      id: row.id,
+      name: row.name,
+      type: "Trac nghiem",
+      score,
+      maxScore,
+      percentage: Number(row.percentage),
+      feedback: "He thong tu dong cham diem.",
+    });
+  }
+
+  for (const row of submissionRows) {
+    if (row.score === null || row.maxScore === null) continue;
+
+    const score = Number(row.score);
+    const maxScore = Number(row.maxScore);
+    const summary = summaryFor(row.courseId, row.courseTitle);
+    summary.gradeEntries.push({ score, maxScore, weight: 60.0 });
+    summary.items.push({
+      id: row.id,
+      name: row.name,
+      type: "Tu luan",
+      score,
+      maxScore,
+      percentage: maxScore > 0 ? (score / maxScore) * 100 : 0,
+      feedback: row.feedback || "Tuyet voi!",
+    });
+  }
+
+  return [...summaries.entries()].flatMap(([courseId, summary]) => {
+    if (summary.gradeEntries.length === 0) return [];
+
+    return [{
+      courseId,
+      courseTitle: summary.courseTitle,
+      ...calculateCourseGrade(summary.gradeEntries),
+      items: summary.items,
+    }];
+  });
+}
+
+export async function getStudentGradesSummary(userId: string) {
+  return unstable_cache(
+    () => getStudentGradesSummaryUncached(userId),
+    [userId],
+    { tags: [userGradesTag(userId), GRADES_TAG], revalidate: 60 }
+  )();
 }

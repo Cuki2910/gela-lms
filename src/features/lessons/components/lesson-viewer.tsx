@@ -4,6 +4,7 @@ import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeActivity } from "../actions";
 import { CheckCircle, ArrowLeft } from "lucide-react";
+import VocabularyFlashcards from "./vocabulary-flashcards";
 
 interface Activity {
   id: string;
@@ -34,6 +35,7 @@ export default function LessonViewer({
   const router = useRouter();
   const [completed, setCompleted] = useState(initialCompleted);
   const [isPending, startTransition] = useTransition();
+  const isFlashcardLesson = activity.id === "act-eng-2" || activity.title.toLowerCase().includes("flashcard");
 
   const handleComplete = () => {
     startTransition(async () => {
@@ -87,12 +89,14 @@ export default function LessonViewer({
           </h2>
           
           {/* HTML Content (Vocabulary/Notes) */}
-          {lesson.contentHtml && (
+          {isFlashcardLesson ? (
+            <VocabularyFlashcards />
+          ) : lesson.contentHtml ? (
             <div 
               className="bg-gray-50/50 rounded-3xl p-6 border border-gray-100 leading-relaxed text-gray-700"
               dangerouslySetInnerHTML={{ __html: lesson.contentHtml }}
             />
-          )}
+          ) : null}
         </div>
 
         {/* Completion Panel */}

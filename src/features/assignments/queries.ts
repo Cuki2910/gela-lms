@@ -1,6 +1,7 @@
 import { db } from "@/server/db";
 import { activities } from "@/server/db/schema/lessons";
 import { assignments, submissions, submissionFiles } from "@/server/db/schema/assignments";
+import { courseSections } from "@/server/db/schema/courses";
 import { eq, and } from "drizzle-orm";
 
 export async function getAssignmentDetails(assignmentId: string) {
@@ -19,9 +20,16 @@ export async function getAssignmentDetails(assignmentId: string) {
     where: eq(activities.id, assignment.activityId),
   });
 
+  const section = activity
+    ? await db.query.courseSections.findFirst({
+      where: eq(courseSections.id, activity.sectionId),
+    })
+    : null;
+
   return {
     ...assignment,
     activity,
+    courseId: section?.courseId ?? null,
   };
 }
 

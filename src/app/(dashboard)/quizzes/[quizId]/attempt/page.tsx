@@ -25,7 +25,7 @@ export default async function QuizAttemptPage({
   }
 
   // 3. Fetch current attempt responses
-  const attemptDetails = await getAttemptDetails(activeAttempt.id);
+  const attemptDetails = await getAttemptDetails(activeAttempt.id, user.id);
   
   // Format responses map: questionId -> { selectedOptionIds, textResponse }
   const initialResponses: Record<string, { selectedOptionIds?: string[]; textResponse?: string }> = {};

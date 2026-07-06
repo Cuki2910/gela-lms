@@ -4,11 +4,11 @@ import { createHash } from "node:crypto";
 import { eq, and, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
+import { signIn, signOut } from "@/server/auth/auth";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
 import { passwordResets } from "@/server/db/schema/password_resets";
-import { createSession, destroySession } from "@/server/auth/session";
-import { hashPassword, verifyPassword, generateId, generateToken } from "@/lib/crypto";
+import { hashPassword, generateId, generateToken } from "@/lib/crypto";
 
 // ── Login ───────────────────────────────────────────────
 
@@ -20,22 +20,23 @@ export async function loginAction(formData: FormData) {
     redirect("/login?error=1");
   }
 
-  const email = username.includes("@") ? username : `${username}@gela.edu.vn`;
-  const user = await db.select().from(users).where(eq(users.email, email)).get();
-
-  if (!user || user.status !== "active" || !verifyPassword(password, user.passwordHash)) {
+  const url = await signIn("credentials", {
+    username,
+    password,
+    redirect: false,
+    redirectTo: "/",
+  });
+  if (String(url).includes("error=")) {
     redirect("/login?error=1");
   }
 
-  await createSession(user.id);
   redirect("/");
 }
 
 // ── Logout ──────────────────────────────────────────────
 
 export async function logoutAction() {
-  await destroySession();
-  redirect("/login");
+  await signOut({ redirectTo: "/login" });
 }
 
 // ── Forgot Password ─────────────────────────────────────
@@ -63,7 +64,9 @@ export async function forgotPasswordAction(formData: FormData) {
     });
 
     // ponytail: log token to console for dev, replace with Resend email when ready
-    console.log(`\n🔑 Password reset token for ${email}: ${token}\n   Reset URL: /reset-password/${token}\n`);
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`\nPassword reset token for ${email}: ${token}\nReset URL: /reset-password/${token}\n`);
+    }
   }
 
   redirect("/forgot-password?sent=1");

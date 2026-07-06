@@ -5,6 +5,8 @@ import { activityCompletion, activities } from "@/server/db/schema/lessons";
 import { and, eq } from "drizzle-orm";
 
 import { requireUser } from "@/server/auth/session";
+import { getCourseIdForActivity, requireCourseAccess } from "@/features/courses/access";
+import { invalidateUserLearningCache } from "@/features/learning-cache";
 
 export async function completeActivity(activityId: string) {
   try {
@@ -17,6 +19,11 @@ export async function completeActivity(activityId: string) {
     if (!activity) {
       return { success: false, error: "Activity not found" };
     }
+    const courseId = await getCourseIdForActivity(activity.id);
+    if (!courseId) {
+      return { success: false, error: "Activity not found" };
+    }
+    await requireCourseAccess(user.id, courseId);
 
     // 2. Check if already completed
     const existingCompletion = await db.query.activityCompletion.findFirst({
@@ -40,6 +47,7 @@ export async function completeActivity(activityId: string) {
       completedAt: new Date(),
     });
 
+    invalidateUserLearningCache(user.id, ["courses"], ["courses"]);
     return { success: true };
   } catch (error) {
     console.error("Error in completeActivity:", error);

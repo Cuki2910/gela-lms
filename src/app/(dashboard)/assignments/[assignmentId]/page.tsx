@@ -47,7 +47,7 @@ export default async function AssignmentPage({
       {/* Navigation Header */}
       <div className="flex items-center gap-4">
         <Link
-          href="/courses"
+          href={assignment.courseId ? `/courses/${assignment.courseId}` : "/courses"}
           className="p-3 bg-white hover:bg-gray-100 text-gray-600 rounded-2xl border border-gray-100 shadow-sm transition-all"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -161,7 +161,7 @@ export default async function AssignmentPage({
             </div>
           ) : (
             <SubmissionForm
-              assignmentId={assignmentId}
+              assignmentId={assignment.id}
               maxFileSize={assignment.maxFileSize || 10 * 1024 * 1024}
               allowedFileTypes={assignment.allowedFileTypes || "*"}
               onSuccess={handleSuccessAction}

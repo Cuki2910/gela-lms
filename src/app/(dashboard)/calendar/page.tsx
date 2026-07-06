@@ -1,10 +1,12 @@
 import React from "react";
-import { getCalendarEvents } from "@/features/calendar/queries";
+import { getCalendarEventsForUser } from "@/features/calendar/queries";
 import KidCalendar from "@/features/calendar/components/kid-calendar";
 import { Calendar as CalendarIcon } from "lucide-react";
+import { requireUser } from "@/server/auth/session";
 
 export default async function CalendarPage() {
-  const events = await getCalendarEvents();
+  const user = await requireUser();
+  const events = await getCalendarEventsForUser(user.id);
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">

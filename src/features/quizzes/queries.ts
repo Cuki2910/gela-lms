@@ -1,6 +1,6 @@
 import { db } from "@/server/db";
 import { quizzes, questions, quizAttempts, quizResponses } from "@/server/db/schema/quizzes";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 export async function getQuizDetails(quizId: string) {
   // Try by quiz ID first, then by activityId (course page links use activity IDs)
@@ -58,9 +58,9 @@ export async function getActiveAttempt(quizId: string, userId: string) {
   });
 }
 
-export async function getAttemptDetails(attemptId: string) {
+export async function getAttemptDetails(attemptId: string, userId: string) {
   const attempt = await db.query.quizAttempts.findFirst({
-    where: eq(quizAttempts.id, attemptId),
+    where: and(eq(quizAttempts.id, attemptId), eq(quizAttempts.userId, userId)),
   });
   if (!attempt) return null;
 
@@ -71,5 +71,54 @@ export async function getAttemptDetails(attemptId: string) {
   return {
     ...attempt,
     responses,
+  };
+}
+
+export async function getSubmittedQuizReview(quizId: string, userId: string) {
+  const quiz = await getQuizDetails(quizId);
+  if (!quiz) return null;
+
+  const submittedAttempts = await db.query.quizAttempts.findMany({
+    where: and(
+      eq(quizAttempts.quizId, quiz.id),
+      eq(quizAttempts.userId, userId),
+      eq(quizAttempts.status, "submitted")
+    ),
+    orderBy: [desc(quizAttempts.finishedAt), desc(quizAttempts.startedAt)],
+  });
+  const latestAttempt = submittedAttempts[0];
+  if (!latestAttempt) return null;
+
+  const responses = await db.query.quizResponses.findMany({
+    where: eq(quizResponses.attemptId, latestAttempt.id),
+  });
+  const responseByQuestion = new Map(responses.map((response) => [response.questionId, response]));
+
+  return {
+    quiz,
+    attempt: latestAttempt,
+    submittedCount: submittedAttempts.length,
+    questions: quiz.questions.map((question) => {
+      const response = responseByQuestion.get(question.id);
+      const selectedIds = new Set(response?.selectedOptionIds ? response.selectedOptionIds.split(",") : []);
+      const selectedOptions = question.options.filter((option) => selectedIds.has(option.id));
+      const correctOptions = question.options.filter((option) => option.isCorrect);
+
+      return {
+        id: question.id,
+        text: question.text,
+        type: question.type,
+        points: question.points ?? 1,
+        explanation: question.explanation,
+        selectedAnswer: selectedOptions.length > 0
+          ? selectedOptions.map((option) => option.text).join(", ")
+          : response?.textResponse || "Chưa trả lời",
+        correctAnswer: correctOptions.length > 0
+          ? correctOptions.map((option) => option.text).join(", ")
+          : "Giáo viên chấm",
+        isCorrect: response?.isCorrect ?? false,
+        pointsEarned: response?.pointsEarned ?? 0,
+      };
+    }),
   };
 }
