@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
-
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
@@ -9,7 +7,7 @@ import { auth } from "@/server/auth/auth";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
 
-export const getCurrentUser = cache(async () => {
+export async function getCurrentUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
 
@@ -20,8 +18,11 @@ export const getCurrentUser = cache(async () => {
       email: users.email,
       image: users.image,
       phone: users.phone,
+      locale: users.locale,
+      timezone: users.timezone,
       status: users.status,
       roleId: users.roleId,
+      mustChangePassword: users.mustChangePassword,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
     })
@@ -31,7 +32,7 @@ export const getCurrentUser = cache(async () => {
   if (!user || user.status !== "active") return null;
 
   return user;
-});
+}
 
 export async function requireUser() {
   const user = await getCurrentUser();
@@ -57,6 +58,12 @@ export async function requireRole(minRole: string) {
   if (userLevel < requiredLevel) {
     redirect("/");
   }
+  return user;
+}
+
+export async function requireAnyRole(roles: string[]) {
+  const user = await requireUser();
+  if (!roles.includes(user.roleId ?? "")) redirect("/");
   return user;
 }
 

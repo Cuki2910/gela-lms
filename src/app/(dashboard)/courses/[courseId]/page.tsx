@@ -1,12 +1,18 @@
 import React from "react";
+import { AssignmentCreator } from '@/features/assignments/components/assignment-creator';
+import { LessonCreator } from '@/features/lessons/components/lesson-creator';
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Circle, Plus, BookOpen, FileText, Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { requireUser, hasRole } from "@/server/auth/session";
-import { getCourseWithSections, getEnrollment } from "@/features/courses/queries";
-import { addSectionAction, addActivityAction } from "@/features/courses/actions";
+import { requireUser } from "@/server/auth/session";
+import { getCourseWithSections, getEnrolledCourses, getEnrollment } from "@/features/courses/queries";
+import { requireCourseAccess } from '@/features/courses/access';
+import { addSectionAction, copySectionAction, moveSectionAction, setActivityAvailabilityAction, setActivityCompletionAction, setSectionVisibilityAction } from "@/features/courses/actions";
+import { getCourseGroups } from '@/features/courses/groups';
+import { createCourseAnnouncementAction, getCourseAnnouncements } from '@/features/courses/announcements';
+import { formatDateTime, toDateTimeLocal } from '@/lib/date-time';
 
 export const metadata: Metadata = {
   title: "Course detail | GELA online",
@@ -31,16 +37,36 @@ export default async function CourseDetailPage({
 }) {
   const { courseId } = await params;
   const user = await requireUser();
+  await requireCourseAccess(user.id, courseId);
   const course = await getCourseWithSections(courseId, user.id);
   if (!course) notFound();
 
   const enrollment = await getEnrollment(user.id, courseId);
-  const isTeacher = hasRole(user, "teacher");
-  const canEdit = isTeacher || enrollment?.role === "teacher";
+  const isAdmin = user.roleId === "admin";
+  const isAssignedTeacher = user.roleId === "teacher" && enrollment?.role === "teacher";
+  const canEdit = isAdmin || isAssignedTeacher;
 
   const totalActivities = course.sections.reduce((sum, s) => sum + s.totalCount, 0);
   const completedActivities = course.sections.reduce((sum, s) => sum + s.completedCount, 0);
   const progress = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
+  const allActivities = course.sections.flatMap((section) => section.activities);
+  const groupData = canEdit ? await getCourseGroups(courseId) : null;
+  const editableCourses = canEdit ? (await getEnrolledCourses(user.id)).filter((item) => item.enrollmentRole === 'teacher') : [];
+  const announcements = await getCourseAnnouncements(courseId);
+
+  const copy = user.locale.startsWith('en') ? {
+    course: 'Course', attendance: 'Attendance', releaseGrades: 'Release grades', groups: 'Groups', activities: 'activities', learningPath: 'Learning path', progress: 'Progress', completed: 'Completed', announcements: 'Announcements', courseUpdates: 'Course updates', post: 'Post', noAnnouncements: 'No announcements yet.', title: 'Title', announcementBody: 'Message for course participants',
+  } : {
+    course: 'Khóa học', attendance: 'Điểm danh', releaseGrades: 'Công bố điểm', groups: 'Nhóm', activities: 'hoạt động', learningPath: 'Lộ trình học', progress: 'Tiến độ', completed: 'Hoàn thành', announcements: 'Thông báo', courseUpdates: 'Cập nhật khóa học', post: 'Đăng', noAnnouncements: 'Chưa có thông báo.', title: 'Tiêu đề', announcementBody: 'Nội dung gửi người tham gia khóa học',
+  };
+
+  const adminCopy = user.locale.startsWith('en') ? { description: 'Description' } : { description: 'Mô tả' };
+
+  const controls = user.locale.startsWith('en') ? {
+    hide: 'Hide', show: 'Show', copy: 'Copy', open: 'Open', availability: 'Availability', noPrerequisite: 'No prerequisite', noProfileCondition: 'No profile condition', role: 'Role', campus: 'Campus', userStatus: 'User status', saveAvailability: 'Save availability', automatic: 'Automatic', viewed: 'Viewed', manual: 'Manual', submission: 'Submission', passingScore: 'Passing score', participation: 'Participation', saveCompletion: 'Save completion', copySectionToCourse: 'Copy section to course', copySection: 'Copy section', copySectionHelp: 'Groups map by name; missing groups are created. Dates shift for activities and deadlines.', quiz: 'Quiz', assignment: 'Assignment', forum: 'Forum / discussion', survey: 'Survey / poll', allGroups: 'All groups', addResource: 'Add resource', page: 'Page', media: 'Video/audio embed', file: 'File link', folder: 'Folder', package: 'Package', newActivity: 'New activity title...', resourceTitle: 'Resource title', resourceUrl: 'https://? (required for URL/file/media/package)', resourceDescription: 'Page/folder description', newSection: 'New section title (e.g. Week 36 ? Lesson 1)...', minimumScore: 'Minimum score', profileValue: 'Profile value', passScore: 'Pass score',
+  } : {
+    hide: 'Ẩn', show: 'Hiện', copy: 'Sao chép', open: 'Mở', availability: 'Khả dụng', noPrerequisite: 'Không có điều kiện tiên quyết', noProfileCondition: 'Không có điều kiện hồ sơ', role: 'Vai trò', campus: 'Cơ sở', userStatus: 'Trạng thái người dùng', saveAvailability: 'Lưu khả dụng', automatic: 'Tự động', viewed: 'Đã xem', manual: 'Thủ công', submission: 'Nộp bài', passingScore: 'Điểm đạt', participation: 'Tham gia', saveCompletion: 'Lưu hoàn thành', copySectionToCourse: 'Sao chép phần sang khóa học', copySection: 'Sao chép phần', copySectionHelp: 'Nhóm được ghép theo tên; nhóm thiếu sẽ được tạo. Ngày hoạt động và hạn nộp được dịch chuyển.', quiz: 'Bài kiểm tra', assignment: 'Bài tập', forum: 'Diễn đàn / thảo luận', survey: 'Khảo sát / bình chọn', allGroups: 'Tất cả nhóm', addResource: 'Thêm tài nguyên', page: 'Trang', media: 'Nhúng video/âm thanh', file: 'Liên kết tệp', folder: 'Thư mục', package: 'Gói', newActivity: 'Tiêu đề hoạt động mới...', resourceTitle: 'Tiêu đề tài nguyên', resourceUrl: 'https://… (bắt buộc với URL/tệp/media/gói)', resourceDescription: 'Mô tả trang/thư mục', newSection: 'Tiêu đề phần mới (ví dụ: Tuần 36 — Bài 1)...', minimumScore: 'Điểm tối thiểu', profileValue: 'Giá trị hồ sơ', passScore: 'Điểm đạt',
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -53,14 +79,18 @@ export default async function CourseDetailPage({
           <ArrowLeft className="h-5 w-5 text-slate-600" />
         </Link>
         <div className="flex-1">
-          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">Course</span>
+          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">{copy.course}</span>
           <h1 className="mt-1 text-3xl font-black leading-none text-slate-800">
             {course.title}
           </h1>
         </div>
         <div className="hidden items-center gap-3 md:flex">
+          <Link href={`/courses/${courseId}/attendance`} className='rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700'>{copy.attendance}</Link>
+          {canEdit ? <Link href={`/courses/${courseId}/grade-release`} className='rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700'>{copy.releaseGrades}</Link> : null}
+          {canEdit ? <Link href={`/courses/${courseId}/groups`} className='rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700'>{copy.groups}</Link> : null}
+          {isAssignedTeacher ? <Link href={`/assignments?courseId=${courseId}`} className='rounded-xl bg-[#72bf44] px-3 py-2 text-xs font-black text-white'>Assignments</Link> : null}
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-[#72bf44]">
-            {completedActivities}/{totalActivities} activities
+            {completedActivities}/{totalActivities} {copy.activities}
           </span>
           <span className="rounded-full bg-[#ffd101]/20 px-3 py-1 text-xs font-black text-amber-700">
             {progress}%
@@ -72,7 +102,7 @@ export default async function CourseDetailPage({
         {/* Left: Sections & Activities */}
         <div className="space-y-6 lg:col-span-2">
           <h2 className="text-xl font-black text-slate-800">
-            Learning path 🗺️
+            {copy.learningPath}
           </h2>
 
           <div className="space-y-6">
@@ -103,15 +133,17 @@ export default async function CourseDetailPage({
                       <Circle className="h-6 w-6 text-slate-300" />
                     )}
                   </div>
+                  {canEdit ? <div className='flex gap-1'><form action={moveSectionAction}><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='sectionId' value={section.id} /><input type='hidden' name='direction' value='up' /><button className='rounded-lg border px-2 py-1 text-xs font-black'>↑</button></form><form action={moveSectionAction}><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='sectionId' value={section.id} /><input type='hidden' name='direction' value='down' /><button className='rounded-lg border px-2 py-1 text-xs font-black'>↓</button></form><form action={setSectionVisibilityAction}><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='sectionId' value={section.id} /><input type='hidden' name='visible' value={String(!section.visible)} /><button className='rounded-lg border px-2 py-1 text-xs font-black'>{section.visible ? controls.hide : controls.show}</button></form><form action={copySectionAction}><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='sectionId' value={section.id} /><button className='rounded-lg border px-2 py-1 text-xs font-black'>{controls.copy}</button></form></div> : null}
                 </div>
 
                 {/* Activities */}
                 <div className="space-y-3">
+                  {section.resources.map((resource) => <div key={resource.id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3"><div><p className="text-sm font-black text-slate-800">{resource.title}</p><p className="text-xs font-bold uppercase text-slate-400">{resource.type}</p>{resource.content ? <p className="mt-1 text-xs text-slate-500">{resource.content}</p> : null}</div>{resource.url ? <a href={resource.url} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-700">{controls.open}</a> : null}</div>)}
                   {section.activities.map((act) => {
                     const Icon = activityIcons[act.type] ?? BookOpen;
                     return (
+                      <React.Fragment key={act.id}>
                       <div
-                        key={act.id}
                         className="group flex items-center justify-between rounded-2xl border border-slate-100/50 bg-slate-50/50 p-3.5 transition-all hover:bg-white hover:shadow-md"
                       >
                         <div className="flex items-center gap-3">
@@ -147,39 +179,18 @@ export default async function CourseDetailPage({
                           {act.completed ? "Review" : "Start"}
                         </Link>
                       </div>
+                      {canEdit ? <details className='rounded-xl border border-slate-100 bg-white px-3 py-2 text-xs'><summary className='cursor-pointer font-black text-slate-600'>{controls.availability}</summary><form action={setActivityAvailabilityAction} className='mt-2 grid gap-2 md:grid-cols-3'><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='activityId' value={act.id} /><input name='availableFrom' type='datetime-local' defaultValue={act.availableFrom ? toDateTimeLocal(act.availableFrom, user.timezone) : ''} className='rounded-lg border px-2 py-1' /><input name='availableUntil' type='datetime-local' defaultValue={act.availableUntil ? toDateTimeLocal(act.availableUntil, user.timezone) : ''} className='rounded-lg border px-2 py-1' /><select name='prerequisiteActivityId' defaultValue={act.prerequisiteActivityId ?? ''} className='rounded-lg border px-2 py-1'><option value=''>{controls.noPrerequisite}</option>{allActivities.filter((candidate) => candidate.id !== act.id).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.title}</option>)}</select><input name='minimumScore' type='number' min='0' max='100' step='0.01' defaultValue={act.minimumScore ?? ''} placeholder='Minimum score' className='rounded-lg border px-2 py-1' /><select name='profileField' defaultValue={act.profileField ?? ''} className='rounded-lg border px-2 py-1'><option value=''>{controls.noProfileCondition}</option><option value='roleId'>{controls.role}</option><option value='campusId'>{controls.campus}</option><option value='status'>{controls.userStatus}</option></select><input name='profileValue' defaultValue={act.profileValue ?? ''} placeholder='Profile value' className='rounded-lg border px-2 py-1' /><button className='rounded-lg bg-slate-900 px-2 py-1 font-black text-white'>{controls.saveAvailability}</button></form></details> : null}
+                      {canEdit ? <form action={setActivityCompletionAction} className='mt-2 flex flex-wrap gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 text-xs'><input type='hidden' name='courseId' value={courseId} /><input type='hidden' name='activityId' value={act.id} /><select name='completionMode' defaultValue={act.completionMode ?? 'automatic'} className='rounded-lg border px-2 py-1'><option value='automatic'>{controls.automatic}</option><option value='view'>{controls.viewed}</option><option value='manual'>{controls.manual}</option><option value='submission'>{controls.submission}</option><option value='passing_score'>{controls.passingScore}</option><option value='participation'>{controls.participation}</option></select><input name='completionThreshold' type='number' min='0' max='100' step='0.01' defaultValue={act.completionThreshold ?? ''} placeholder='Pass score' className='w-24 rounded-lg border px-2 py-1' /><button className='rounded-lg border px-2 py-1 font-black'>{controls.saveCompletion}</button></form> : null}
+                      </React.Fragment>
                     );
                   })}
                 </div>
 
-                {/* Teacher: Add activity */}
-                {canEdit ? (
-                  <form action={addActivityAction} className="mt-4 flex items-center gap-2">
-                    <input type="hidden" name="sectionId" value={section.id} />
-                    <input type="hidden" name="courseId" value={courseId} />
-                    <input
-                      name="title"
-                      type="text"
-                      placeholder="New activity title..."
-                      required
-                      className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-[#72bf44]"
-                    />
-                    <select
-                      name="type"
-                      className="h-10 rounded-xl border border-slate-200 bg-white px-2 text-sm font-semibold"
-                    >
-                      <option value="lesson">Lesson</option>
-                      <option value="quiz">Quiz</option>
-                      <option value="assignment">Assignment</option>
-                    </select>
-                    <button
-                      type="submit"
-                      className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-[#72bf44] hover:text-white"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </form>
-                ) : null}
-              </div>
+                {canEdit ? <details className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-3"><summary className="cursor-pointer text-xs font-black text-slate-600">{controls.copySectionToCourse}</summary><form action={copySectionAction} className="mt-3 grid gap-2 md:grid-cols-3"><input type="hidden" name="courseId" value={courseId} /><input type="hidden" name="sectionId" value={section.id} /><select name="targetCourseId" defaultValue={courseId} className="rounded-lg border px-2 py-1 text-sm">{editableCourses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><input name="dateShiftDays" type="number" min={-3650} max={3650} defaultValue={0} className="rounded-lg border px-2 py-1 text-sm" aria-label="Shift copied dates in days" /><button className="rounded-lg bg-slate-900 px-3 py-1 text-sm font-black text-white">{controls.copySection}</button></form><p className="mt-2 text-xs text-slate-500">{controls.copySectionHelp}</p></details> : null}
+
+                {canEdit ? <AssignmentCreator courseId={courseId} sectionId={section.id} sectionTitle={section.title} groups={groupData?.groups ?? []} locale={user.locale} timezone={user.timezone} /> : null}
+                {canEdit ? <LessonCreator courseId={courseId} sectionId={section.id} sectionTitle={section.title} groups={groupData?.groups ?? []} locale={user.locale} /> : null}
+                </div>
             ))}
           </div>
 
@@ -217,7 +228,7 @@ export default async function CourseDetailPage({
                   <CheckCircle2 className="h-5 w-5 text-[#72bf44]" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-slate-400">Completed</span>
+                  <span className="block text-[10px] font-bold uppercase text-slate-400">{copy.completed}</span>
                   <span className="text-sm font-black text-slate-700">
                     {completedActivities} / {totalActivities} Activities
                   </span>
@@ -226,7 +237,7 @@ export default async function CourseDetailPage({
 
               <div className="rounded-2xl bg-slate-50 p-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-500">Progress</span>
+                  <span className="font-bold text-slate-500">{copy.progress}</span>
                   <span className="font-black text-[#72bf44]">{progress}%</span>
                 </div>
                 <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
@@ -241,12 +252,19 @@ export default async function CourseDetailPage({
 
           {course.description ? (
             <div className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-sm">
-              <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-400">Description</h3>
+              <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-400">{adminCopy.description}</h3>
               <p className="text-sm font-semibold leading-6 text-slate-600">{course.description}</p>
             </div>
           ) : null}
+
+
         </div>
       </div>
+      <section className="rounded-[2rem] border border-white/70 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-[#72bf44]">{copy.announcements}</p><h2 className="mt-1 text-xl font-black text-slate-800">{copy.courseUpdates}</h2></div></div>
+        {canEdit ? <form action={createCourseAnnouncementAction} className="mt-4 grid gap-3 md:grid-cols-[1fr_2fr_auto]"><input type="hidden" name="courseId" value={courseId} /><input name="title" required maxLength={160} placeholder={copy.title} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" /><input name="body" required maxLength={4000} placeholder={copy.announcementBody} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" /><button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-black text-white">{copy.post}</button></form> : null}
+        <div className="mt-5 space-y-3">{announcements.length ? announcements.map((announcement) => <article key={announcement.id} className="rounded-2xl bg-slate-50 p-4"><div className="flex justify-between gap-3"><h3 className="font-black text-slate-800">{announcement.title}</h3><time className="shrink-0 text-xs font-bold text-slate-400">{announcement.createdAt ? formatDateTime(announcement.createdAt, user.locale, user.timezone) : ''}</time></div><p className="mt-2 whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-600">{announcement.body}</p></article>) : <p className="mt-5 text-sm font-semibold text-slate-500">{copy.noAnnouncements}</p>}</div>
+      </section>
     </div>
   );
 }

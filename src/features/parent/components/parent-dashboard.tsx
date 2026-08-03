@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { User, Award, BookOpen, Star, Calendar, MessageSquare, ChevronRight } from "lucide-react";
+import { User, Award, BookOpen, Star, Calendar, MessageSquare } from "lucide-react";
+import { formatDateTime } from "@/lib/date-time";
 
 interface LinkedStudent {
   id: string;
@@ -41,25 +42,43 @@ interface CalendarEvent {
   id: string;
   title: string;
   eventType: string;
-  eventDate: Date;
+  eventDate: Date | string | number;
+}
+
+interface AttendanceSummary {
+  total: number;
+  present: number;
+  absent: number;
+  rate: number;
+}
+
+interface AttendanceHistoryItem {
+  attendanceDate: string;
+  status: string;
+  courseTitle: string;
 }
 
 interface ReportCard {
   studentId: string;
   progress: CourseProgress[];
   grades: CourseGrade[];
+  attendance: AttendanceSummary;
+  attendanceHistory: AttendanceHistoryItem[];
   upcomingEvents: CalendarEvent[];
 }
 
 interface ParentDashboardProps {
   students: LinkedStudent[];
-  reportCard: ReportCard;
+  reportCards: Record<string, ReportCard>;
+  locale: string;
+  timezone: string;
 }
 
-export default function ParentDashboard({ students, reportCard }: ParentDashboardProps) {
+export default function ParentDashboard({ students, reportCards, locale, timezone }: ParentDashboardProps) {
   const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || "");
 
   const activeStudent = students.find((s) => s.id === selectedStudentId);
+  const activeReportCard = reportCards[selectedStudentId];
 
   const getSticker = (type: string) => {
     switch (type) {
@@ -121,7 +140,7 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
               </h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {reportCard.progress.map((prog) => (
+                {activeReportCard.progress.map((prog) => (
                   <div key={prog.courseId} className="bg-gray-50/50 p-5 rounded-2xl border border-gray-100/50 space-y-3">
                     <span className="font-extrabold text-sm text-gray-800 block truncate">
                       {prog.title}
@@ -143,6 +162,18 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
               </div>
             </div>
 
+            <div className='bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-sm'>
+              <h3 className='font-extrabold text-xl text-gray-800'>Chuyên cần</h3>
+              <div className='mt-4 grid grid-cols-3 gap-4 text-center'>
+                <div><p className='text-2xl font-black text-[#72bf44]'>{activeReportCard.attendance.rate}%</p><p className='text-xs font-bold text-gray-400'>Có mặt</p></div>
+                <div><p className='text-2xl font-black text-gray-800'>{activeReportCard.attendance.total}</p><p className='text-xs font-bold text-gray-400'>Buổi học</p></div>
+                <div><p className='text-2xl font-black text-red-500'>{activeReportCard.attendance.absent}</p><p className='text-xs font-bold text-gray-400'>Vắng</p></div>
+              </div>
+              <div className='mt-5 overflow-hidden rounded-2xl border border-gray-100 text-sm'>
+                {activeReportCard.attendanceHistory.length === 0 ? <p className='px-4 py-3 text-slate-500'>No confirmed attendance yet.</p> : activeReportCard.attendanceHistory.map((record) => <div key={`${record.courseTitle}-${record.attendanceDate}`} className='flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 first:border-t-0'><span className='min-w-0 truncate font-bold text-gray-700'>{record.courseTitle}</span><span className='shrink-0 text-xs text-gray-500'>{record.attendanceDate} ? {record.status}</span></div>)}
+              </div>
+            </div>
+
             {/* B. Academic Grades Summary list */}
             <div className="bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-sm space-y-6">
               <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3 flex items-center gap-2">
@@ -151,7 +182,7 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
               </h3>
 
               <div className="space-y-6">
-                {reportCard.grades.map((grd) => (
+                {activeReportCard.grades.map((grd) => (
                   <div key={grd.courseId} className="border border-gray-100 rounded-3xl p-5 md:p-6 space-y-4 hover:border-gray-200 transition-colors">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-50 pb-3">
                       <div>
@@ -224,7 +255,7 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
               </h3>
 
               <div className="space-y-4">
-                {reportCard.upcomingEvents.map((evt) => (
+                {activeReportCard.upcomingEvents.map((evt) => (
                   <div key={evt.id} className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100 flex items-start gap-3">
                     <span className="text-2xl">{getSticker(evt.eventType)}</span>
                     <div className="space-y-1 flex-1 min-w-0">
@@ -232,7 +263,7 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
                         {evt.title}
                       </h4>
                       <span className="text-[10px] font-bold text-gray-400 block">
-                        Ngày {new Date(evt.eventDate).toLocaleDateString("vi-VN")} - {new Date(evt.eventDate).toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}
+                        {formatDateTime(evt.eventDate, locale, timezone)}
                       </span>
                     </div>
                   </div>
@@ -247,19 +278,13 @@ export default function ParentDashboard({ students, reportCard }: ParentDashboar
                   <MessageSquare className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-gray-800 text-sm">Gửi tin nhắn cho Giáo Viên 💬</h4>
+                  <h4 className="font-extrabold text-gray-800 text-sm">Liên hệ GELA</h4>
                   <p className="text-[10px] text-gray-500 font-semibold leading-normal">Trao đổi tình hình học tập của con.</p>
                 </div>
               </div>
               <p className="text-xs font-semibold text-gray-600 leading-normal">
-                Bố mẹ có thể liên hệ trực tiếp với <b>Teacher John</b> qua hòm thư hỗ trợ hoặc vào mục tin nhắn để gửi tin hỏi đáp.
+                Phụ huynh vui lòng liên hệ bộ phận hỗ trợ GELA qua 028 3836 1663 hoặc info@gela.edu.vn.
               </p>
-              <a 
-                href="/messages"
-                className="w-full h-11 bg-white hover:bg-gray-50 border border-gray-100 text-gray-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1 shadow-sm transition-colors"
-              >
-                Nhắn tin trao đổi <ChevronRight className="w-4 h-4" />
-              </a>
             </div>
 
           </div>

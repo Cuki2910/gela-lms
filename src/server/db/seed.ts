@@ -102,12 +102,14 @@ async function main() {
   for (const c of [
     {
       id: "english-1",
+      code: "GELA-ENG-01",
       title: "Grade 1 English",
       description: "Recap lessons, vocabulary quests, listening practice, weekly quiz.",
       createdBy: "teacher-john-id",
     },
     {
       id: "maths-science-1",
+      code: "GELA-MATH-01",
       title: "Grade 1 Maths & Science",
       description: "Numbers, shapes, experiments, science missions.",
       createdBy: "teacher-minh-id",
@@ -118,7 +120,7 @@ async function main() {
       .values({ ...c, visible: true })
       .onConflictDoUpdate({
         target: courses.id,
-        set: { title: c.title, description: c.description, createdBy: c.createdBy, visible: true },
+        set: { title: c.title, code: c.code, description: c.description, createdBy: c.createdBy, visible: true },
       });
   }
 

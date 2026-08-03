@@ -1,17 +1,40 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import {
   Bell,
-  Globe2,
+  BookOpen,
+  Calendar,
+  ClipboardList,
+  FileText,
+  Home,
+  Link2,
   LogOut,
-  Search,
-  ShieldCheck,
+  Trophy,
+  User,
+  Users,
 } from "lucide-react";
 
 import BottomNav from "@/components/layout/bottom-nav";
-import { requireUser, hasRole } from "@/server/auth/session";
+import LocaleSwitch from "@/components/layout/locale-switch";
+import { requireUser } from "@/server/auth/session";
 import { logoutAction } from "@/features/auth/actions";
+import { getRoleHomeLabel, getRoleNavigation } from "@/features/role-ui";
+
+const navIcons = {
+  home: Home,
+  courses: BookOpen,
+  assignments: FileText,
+  grades: Trophy,
+  calendar: Calendar,
+  notifications: Bell,
+  profile: User,
+  users: Users,
+  links: Link2,
+  audit: ClipboardList,
+};
 
 export default async function DashboardLayout({
   children,
@@ -19,6 +42,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser();
+  const pathname = (await headers()).get('x-gela-pathname') ?? '';
+  if (user.mustChangePassword && pathname !== '/profile') redirect('/profile?force=1');
   const displayName = user.name ?? user.email;
   const initials = displayName
     .split(/\s+/)
@@ -26,10 +51,12 @@ export default async function DashboardLayout({
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("") || "GU";
-  const isAdmin = hasRole(user, "admin");
+  const isEnglish = user.locale === 'en-US';
+  const navItems = getRoleNavigation(user.roleId, user.locale);
+  const roleLabel = getRoleHomeLabel(user.roleId, user.locale);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f8fbf4] text-slate-900">
+    <div lang={isEnglish ? 'en' : 'vi'} className="min-h-screen overflow-x-hidden bg-[#f8fbf4] text-slate-900">
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-[#72bf44]/20 blur-3xl" />
         <div className="absolute right-0 top-28 h-96 w-96 rounded-full bg-[#ffd101]/25 blur-3xl" />
@@ -55,44 +82,41 @@ export default async function DashboardLayout({
             </span>
           </Link>
 
-          <label htmlFor="site-search" className="ml-auto hidden h-12 max-w-xl flex-1 items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 shadow-sm md:flex">
-            <Search className="h-5 w-5 text-slate-400" />
-            <input
-              id="site-search"
-              name="q"
-              className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
-              placeholder="Search anything here"
-            />
-          </label>
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            {isAdmin ? (
-              <Link
-                href="/admin/users"
-                className="hidden h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-extrabold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-red-500 md:flex"
-                title="Admin Panel"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Admin
-              </Link>
-            ) : null}
-            <button className="hidden h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-extrabold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-[#72bf44] md:flex">
-              <Globe2 className="h-4 w-4" />
-              EN
-            </button>
-            <button className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-[#72bf44]" aria-label="Notifications">
+            <nav className="hidden items-center gap-1 xl:flex">
+              {navItems.map((item) => {
+                const Icon = navIcons[item.icon];
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="inline-flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-extrabold text-slate-600 transition hover:bg-[#e8f5e1] hover:text-[#5ea338]"
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <LocaleSwitch isEnglish={isEnglish} returnTo={pathname || '/'} />
+            <Link id="dashboard-notifications-link" href="/notifications" className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-[#72bf44]" aria-label={isEnglish ? 'Notifications' : 'Thông báo'}>
               <Bell className="h-5 w-5" />
-            </button>
+            </Link>
             <Link href="/profile" className="flex items-center gap-2 rounded-2xl bg-white py-1.5 pl-1.5 pr-3 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ffd101] text-sm font-black text-slate-900">{initials}</span>
-              <span className="hidden text-sm font-black text-slate-800 lg:block">{displayName}</span>
+              <span className="hidden lg:block">
+                <span className="block text-sm font-black leading-none text-slate-800">{displayName}</span>
+                <span className="mt-0.5 block text-[10px] font-black uppercase tracking-[0.16em] text-[#72bf44]">{roleLabel}</span>
+              </span>
             </Link>
             <form action={logoutAction}>
               <button
                 type="submit"
                 className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-red-500"
-                aria-label="Log out"
-                title="Log out"
+                aria-label={isEnglish ? 'Log out' : 'Đăng xuất'}
+                title={isEnglish ? 'Log out' : 'Đăng xuất'}
               >
                 <LogOut className="h-5 w-5" />
               </button>
@@ -105,7 +129,7 @@ export default async function DashboardLayout({
         {children}
       </main>
 
-      <BottomNav />
+      <BottomNav navItems={navItems} />
     </div>
   );
 }

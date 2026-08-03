@@ -1,0 +1,10 @@
+﻿import assert from 'node:assert/strict';
+import { assignmentCreatorSchema } from '../src/features/assignments/creator-schema.ts';
+const base={courseId:'c',sectionId:'s',groupId:'',intent:'recording',title:'Voice recording',description:'Record a clear one-minute dialogue.',dueDate:'2026-08-01T10:00',publishNow:true,isGraded:true,maxGrade:100,allowResubmit:false};
+assert.equal(assignmentCreatorSchema.safeParse(base).success,true);
+assert.equal(assignmentCreatorSchema.safeParse({...base,intent:'unknown'}).success,false);
+assert.equal(assignmentCreatorSchema.safeParse({...base,title:'x'}).success,false);
+assert.equal(assignmentCreatorSchema.safeParse({...base,dueDate:''}).success,false);
+assert.equal(assignmentCreatorSchema.safeParse({...base,dueDate:'',publishNow:false}).success,true);
+assert.equal(assignmentCreatorSchema.safeParse({...base,maxGrade:0}).success,false);
+console.log('ASSIGNMENT CREATOR CHECK PASS');

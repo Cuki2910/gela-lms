@@ -26,9 +26,12 @@ interface CourseGradeSummary {
 
 interface GradeSummaryCardProps {
   summaries: CourseGradeSummary[];
+  locale: string;
 }
 
-export default function GradeSummaryCard({ summaries }: GradeSummaryCardProps) {
+export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCardProps) {
+  const isEnglish = locale.startsWith('en');
+  const copy = isEnglish ? 'Learning gradebook' : 'Bảng điểm học tập của bé';
   const [expandedCourse, setExpandedCourse] = useState<string | null>(null);
 
   const toggleExpand = (courseId: string) => {
@@ -51,8 +54,7 @@ export default function GradeSummaryCard({ summaries }: GradeSummaryCardProps) {
               
               {/* Left column: Course Title and Stars */}
               <div className="space-y-3 text-center md:text-left flex-1">
-                <span className="text-xs font-bold text-[#72bf44] uppercase tracking-wider block">
-                  Bảng điểm học tập của bé
+                <span className="text-xs font-bold text-[#72bf44] uppercase tracking-wider block">{copy}
                 </span>
                 <h3 className="text-2xl font-extrabold text-gray-800 leading-tight">
                   {summary.courseTitle}

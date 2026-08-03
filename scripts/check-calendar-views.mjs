@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const [view, page] = await Promise.all([readFile('src/features/calendar/components/calendar-view.tsx', 'utf8'), readFile('src/app/(dashboard)/calendar/page.tsx', 'utf8')]);
+assert.match(view, /type ViewMode = "day" \| "week" \| "month"/);
+assert.match(view, /timeZone: timezone/);
+assert.match(view, /setCourseId/);
+assert.match(page, /getParentStudents\(user\.id\)/);
+assert.match(page, /href=\{`\/calendar\?studentId=\$\{student\.id\}`\}/);
+assert.match(page, /timezone=\{user\.timezone\}/);
+console.log('calendar view checks passed');

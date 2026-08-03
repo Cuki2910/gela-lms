@@ -3,6 +3,7 @@ import { getLessonDetails } from "@/features/lessons/queries";
 import LessonViewer from "@/features/lessons/components/lesson-viewer";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
+import { requireActivityAccess } from '@/features/courses/access';
 
 export default async function LessonPage({
   params,
@@ -16,6 +17,7 @@ export default async function LessonPage({
   if (!lessonDetails) {
     redirect("/courses");
   }
+  await requireActivityAccess(user.id, lessonDetails.activity.id);
 
   return (
     <LessonViewer
@@ -26,6 +28,8 @@ export default async function LessonPage({
         videoUrl: lessonDetails.videoUrl,
         videoDuration: lessonDetails.videoDuration,
         estimatedTime: lessonDetails.estimatedTime,
+        kind: lessonDetails.kind,
+        flashcards: lessonDetails.flashcards,
       }}
       activity={{
         id: lessonDetails.activity.id,
@@ -33,6 +37,7 @@ export default async function LessonPage({
         description: lessonDetails.activity.description || "",
       }}
       initialCompleted={lessonDetails.completed}
+      locale={user.locale}
     />
   );
 }

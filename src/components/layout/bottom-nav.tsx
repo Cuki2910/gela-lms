@@ -2,23 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, Calendar, Home, Mail, User } from "lucide-react";
+import { Award, Bell, BookOpen, Calendar, ClipboardList, FileText, Home, Link2, User, Users } from "lucide-react";
 
-const navItems = [
-  { href: "/", label: "Home", icon: Home, exact: true },
-  { href: "/courses", label: "Courses", icon: BookOpen },
-  { href: "/gradebook", label: "Grades", icon: Award },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/messages", label: "Messages", icon: Mail },
-  { href: "/profile", label: "Profile", icon: User },
-];
+type BottomNavItem = {
+  href: string;
+  label: string;
+  icon: "home" | "courses" | "assignments" | "grades" | "calendar" | "notifications" | "profile" | "users" | "links" | "audit";
+  exact?: boolean;
+};
 
-export default function BottomNav() {
+const icons = {
+  home: Home,
+  courses: BookOpen,
+  assignments: FileText,
+  grades: Award,
+  calendar: Calendar,
+  notifications: Bell,
+  profile: User,
+  users: Users,
+  links: Link2,
+  audit: ClipboardList,
+};
+
+export default function BottomNav({ navItems }: { navItems: BottomNavItem[] }) {
   const pathname = usePathname();
 
   return (
     <nav className="fixed inset-x-0 bottom-4 z-50 mx-auto flex w-[min(92vw,520px)] items-center justify-between gap-1 rounded-[1.75rem] border border-white/70 bg-white/90 p-2 shadow-2xl shadow-emerald-950/15 backdrop-blur-2xl">
-      {navItems.map(({ href, label, icon: Icon, exact }) => {
+      {navItems.slice(0, 6).map(({ href, label, icon, exact }) => {
+        const Icon = icons[icon];
         const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link

@@ -32,5 +32,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: P0 guards
+        run: npm run check:p0
+
       - name: Build
         run: npm run build

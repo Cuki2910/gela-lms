@@ -76,4 +76,4 @@ src/
 *   Do not write business logic directly inside the App Router page files; keep pages thin and import component containers from `features`.
 *   Never write raw SQL; use Drizzle's query builder.
 
-@docs/plans/gela-lms-rebuild-plan-v2.md
+@docs/plans/gela-lms-srs-plan-v1.md

@@ -1,6 +1,6 @@
 export interface Question {
   id: string;
-  type: string; // 'multiple_choice' | 'true_false' | 'short_answer'
+  type: string;
   points: number;
 }
 
@@ -13,13 +13,19 @@ export interface QuestionOption {
 
 export interface StudentResponse {
   questionId: string;
-  selectedOptionIds?: string[]; // For MCQ/True-False
-  textResponse?: string; // For Short Answer
+  selectedOptionIds?: string[];
+  textResponse?: string;
 }
 
 export interface GradeResult {
-  isCorrect: boolean;
+  isCorrect: boolean | null;
   pointsEarned: number;
+}
+
+function exactOptionMatch(options: QuestionOption[], selectedOptionIds?: string[]) {
+  const selected = new Set(selectedOptionIds ?? []);
+  const correct = options.filter((option) => option.isCorrect).map((option) => option.id);
+  return selected.size === correct.length && correct.every((id) => selected.has(id));
 }
 
 export function gradeResponse(
@@ -35,34 +41,49 @@ export function gradeResponse(
       if (!response.selectedOptionIds || response.selectedOptionIds.length === 0) {
         return { isCorrect: false, pointsEarned: 0 };
       }
-      
-      const selectedId = response.selectedOptionIds[0];
-      const correctOption = options.find((opt) => opt.isCorrect);
-      
-      if (correctOption && selectedId === correctOption.id) {
-        return { isCorrect: true, pointsEarned: points };
+      const correctOption = options.find((option) => option.isCorrect);
+      const isCorrect = correctOption?.id === response.selectedOptionIds[0];
+      return { isCorrect, pointsEarned: isCorrect ? points : 0 };
+    }
+
+    case "multiple_select": {
+      const isCorrect = exactOptionMatch(options, response.selectedOptionIds);
+      return { isCorrect, pointsEarned: isCorrect ? points : 0 };
+    }
+
+    case "matching": {
+      const pairs = options.filter((option) => option.isCorrect);
+      const selectedByLeft = new Map<string, string>();
+      for (const selection of response.selectedOptionIds ?? []) {
+        const [leftId, rightId] = selection.split(":");
+        if (leftId && rightId) selectedByLeft.set(leftId, rightId);
       }
-      return { isCorrect: false, pointsEarned: 0 };
+      const isCorrect = pairs.length > 0 && pairs.every((pair) => selectedByLeft.get(pair.id) === pair.id);
+      return { isCorrect, pointsEarned: isCorrect ? points : 0 };
     }
 
     case "short_answer": {
-      if (!response.textResponse || response.textResponse.trim() === "") {
-        return { isCorrect: false, pointsEarned: 0 };
-      }
-      
-      const studentAnswer = response.textResponse.trim().toLowerCase();
-      // In short answer, any option with isCorrect = true represents a correct answer spelling
-      const correctOptions = options.filter((opt) => opt.isCorrect);
-      
-      const isMatched = correctOptions.some(
-        (opt) => opt.text.trim().toLowerCase() === studentAnswer
-      );
-
-      if (isMatched) {
-        return { isCorrect: true, pointsEarned: points };
-      }
-      return { isCorrect: false, pointsEarned: 0 };
+      const answer = response.textResponse?.trim().toLowerCase();
+      if (!answer) return { isCorrect: false, pointsEarned: 0 };
+      const isCorrect = options
+        .filter((option) => option.isCorrect)
+        .some((option) => option.text.trim().toLowerCase() === answer);
+      return { isCorrect, pointsEarned: isCorrect ? points : 0 };
     }
+
+    case "numerical": {
+      const answerText = response.textResponse?.trim();
+      if (!answerText) return { isCorrect: false, pointsEarned: 0 };
+      const answer = Number(answerText);
+      if (!Number.isFinite(answer)) return { isCorrect: false, pointsEarned: 0 };
+      const isCorrect = options
+        .filter((option) => option.isCorrect)
+        .some((option) => Math.abs(Number(option.text.trim()) - answer) < Number.EPSILON);
+      return { isCorrect, pointsEarned: isCorrect ? points : 0 };
+    }
+
+    case "essay":
+      return { isCorrect: null, pointsEarned: 0 };
 
     default:
       return { isCorrect: false, pointsEarned: 0 };

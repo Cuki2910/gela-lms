@@ -1,216 +1,40 @@
-import {
-  CheckCircle2,
-  GraduationCap,
-  Headphones,
-  LockKeyhole,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-  Video,
-} from "lucide-react";
-import type { Metadata } from "next";
-import Image from "next/image";
+import { CheckCircle2, Headphones, LockKeyhole, UserRound } from 'lucide-react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
 
-import { loginAction } from "@/features/auth/actions";
+import { loginAction } from '@/features/auth/actions';
 
-export const metadata: Metadata = {
-  title: "Log in | GELA online",
-  description: "Log in to GELA LMS to continue learning, take quizzes and track your progress.",
-};
+export const metadata: Metadata = { title: 'Đăng nhập | GELA online', description: 'Đăng nhập GELA LMS để tiếp tục học tập.' };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; reset?: string }>;
-}) {
-  const { error, reset } = await searchParams;
+type LoginPageProps = { searchParams: Promise<{ error?: string; reset?: string; lang?: string }> };
 
-  return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f8fff2] text-[#1d2125]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(255,209,1,0.26),transparent_26%),radial-gradient(circle_at_78%_14%,rgba(114,191,68,0.22),transparent_28%),linear-gradient(135deg,#fffdf2_0%,#eefbdd_48%,#dcf6f0_100%)]" />
-      <div className="absolute left-[-120px] top-24 h-80 w-80 rounded-full bg-[#72bf44]/20 blur-3xl" />
-      <div className="absolute bottom-[-160px] right-[-120px] h-96 w-96 rounded-full bg-[#ffd101]/30 blur-3xl" />
-      <div className="absolute left-1/2 top-8 h-24 w-24 rounded-[2rem] border border-white/60 bg-white/35 rotate-12 backdrop-blur" />
-      <div className="absolute right-[18%] top-[18%] h-10 w-10 rounded-full bg-[#ffd101] shadow-[0_0_40px_rgba(255,209,1,0.55)]" />
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { error, reset, lang } = await searchParams;
+  const isEnglish = lang === 'en';
+  const copy = isEnglish ? {
+    heading: 'Sign in', intro: 'Use your GELA account to continue learning.', account: 'Username or email', password: 'Password', otp: 'MFA code or recovery code', signIn: 'Sign in', reset: 'Password changed. Please sign in again.', error: 'Incorrect username or password.', support: 'Need sign-in help?', forgot: 'Forgot your password?', resetLink: 'Reset it here', noAccount: 'No account yet?', register: 'Student registration', language: 'Tiếng Việt', passwordPlaceholder: 'Password', forgotHref: '/forgot-password?lang=en', registerHref: '/register?lang=en', toggleHref: '/login',
+  } : {
+    heading: 'Đăng nhập', intro: 'Dùng tài khoản GELA để tiếp tục học tập.', account: 'Tài khoản hoặc email', password: 'Mật khẩu', otp: 'Mã MFA hoặc recovery code', signIn: 'Đăng nhập', reset: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.', error: 'Sai tài khoản hoặc mật khẩu.', support: 'Cần hỗ trợ đăng nhập?', forgot: 'Quên mật khẩu?', resetLink: 'Đặt lại tại đây', noAccount: 'Chưa có tài khoản?', register: 'Đăng ký học sinh', language: 'English', passwordPlaceholder: 'Mật khẩu', forgotHref: '/forgot-password', registerHref: '/register', toggleHref: '/login?lang=en',
+  };
 
-      <section className="relative z-10 mx-auto grid min-h-screen w-full max-w-7xl items-center gap-10 px-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
-        <div className="relative hidden min-h-[680px] lg:block">
-          <div className="absolute left-0 top-0 inline-flex items-center gap-3 rounded-full border border-white/70 bg-white/60 px-5 py-3 shadow-lg shadow-emerald-900/5 backdrop-blur-xl">
-            <Image src="/images/gela-logo.png" alt="GELA Education" width={92} height={44} className="h-auto w-20" priority />
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.28em] text-[#72bf44]">GELA online</p>
-              <p className="text-xs font-semibold text-slate-500">Your Bridge to International Success</p>
-            </div>
-          </div>
-
-          <div className="absolute left-4 top-28 max-w-[600px]">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#1d2125] px-4 py-2 text-sm font-bold text-white shadow-xl shadow-slate-900/15">
-              <Sparkles className="h-4 w-4 text-[#ffd101]" />
-              GELA student learning platform
-            </p>
-            <h1 className="text-6xl font-black leading-[0.98] tracking-[-0.06em] text-[#172018]">
-              Learn smarter.
-              <span className="block bg-gradient-to-r from-[#72bf44] via-[#59aa33] to-[#ffd101] bg-clip-text text-transparent">
-                Progress faster.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg font-medium leading-8 text-slate-600">
-              Track lessons, take quizzes, get notifications and view results in a friendly, modern learning space.
-            </p>
-          </div>
-
-          <div className="absolute bottom-8 left-0 h-[340px] w-[620px] rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-2xl shadow-emerald-950/10 backdrop-blur-2xl">
-            <div className="absolute inset-0 rounded-[3rem] bg-[linear-gradient(135deg,rgba(114,191,68,0.14),transparent_45%,rgba(255,209,1,0.18))]" />
-            <div className="relative grid h-full grid-cols-[1fr_0.85fr] gap-5">
-              <div className="rounded-[2rem] bg-[#72bf44] p-6 text-white shadow-xl shadow-[#72bf44]/25">
-                <div className="mb-9 flex items-center justify-between">
-                  <div className="rounded-2xl bg-white/20 p-3 backdrop-blur">
-                    <Video className="h-7 w-7" />
-                  </div>
-                  <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">Live LMS</span>
-                </div>
-                <p className="text-sm font-semibold text-white/75">Khong gian hoc truc tuyen</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight">Bai hoc · Quiz · Trao doi</h2>
-                <p className="mt-6 text-sm font-semibold leading-6 text-white/80">
-                  Log in to view your personal learning data.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="rounded-[1.6rem] bg-white p-4 shadow-lg shadow-slate-900/5">
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-2xl bg-[#fff7c2] p-3 text-[#9a7600]">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-400">Secure</p>
-                      <p className="text-lg font-black text-slate-900">Data after login</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-[1.6rem] bg-white p-4 shadow-lg shadow-slate-900/5">
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-2xl bg-emerald-50 p-3 text-[#72bf44]">
-                      <MessageCircle className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-400">Connected</p>
-                      <p className="text-lg font-black text-slate-900">Students · Teachers</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-[1.6rem] bg-[#1d2125] p-4 text-white shadow-lg shadow-slate-900/10">
-                  <p className="text-sm font-bold text-white/55">After login</p>
-                  <p className="mt-1 font-black">Open personal dashboard</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-[480px]">
-          <div className="mb-8 flex items-center justify-center lg:hidden">
-            <Image src="/images/gela-logo.png" alt="GELA Education" width={140} height={68} priority />
-          </div>
-
-          <div className="rounded-[2.5rem] border border-white/70 bg-white/72 p-6 shadow-2xl shadow-emerald-950/12 backdrop-blur-2xl sm:p-8">
-            <div className="mb-8 flex items-start justify-between gap-4">
-              <div>
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#72bf44]/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-[#5ea338]">
-                  <GraduationCap className="h-4 w-4" />
-                  Student portal
-                </p>
-                <h2 className="text-4xl font-black tracking-[-0.05em] text-[#172018]">Welcome back</h2>
-                <p className="mt-3 text-sm font-medium leading-6 text-slate-500">
-                  Log in to continue your learning journey.
-                </p>
-              </div>
-              <div className="hidden rounded-3xl bg-white p-3 shadow-lg shadow-slate-900/5 sm:block">
-                <Image src="/images/gela-logo.png" alt="GELA" width={84} height={40} className="h-auto w-20" />
-              </div>
-            </div>
-
-            {reset ? (
-              <p className="mb-5 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-                Password changed successfully. Please log in again.
-              </p>
-            ) : null}
-
-            {error ? (
-              <p className="mb-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
-                Sai tai khoan hoac mat khau.
-              </p>
-            ) : null}
-
-            <form action={loginAction} className="space-y-4">
-              <div>
-                <label htmlFor="username" className="mb-2 block text-sm font-bold text-slate-700">
-                  Username
-                </label>
-                <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
-                  <UserRound className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
-                  <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    placeholder="admin"
-                    autoComplete="username"
-                    required
-                    className="h-full flex-1 bg-transparent text-base font-semibold text-slate-800 outline-none placeholder:text-slate-300"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="password" className="mb-2 block text-sm font-bold text-slate-700">
-                  Password
-                </label>
-                <div className="group flex h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
-                  <LockKeyhole className="h-5 w-5 text-slate-400 transition group-focus-within:text-[#72bf44]" />
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                    required
-                    className="h-full flex-1 bg-transparent text-base font-semibold text-slate-800 outline-none placeholder:text-slate-300"
-                  />
-                </div>
-              </div>
-
-              <button
-                id="login-submit"
-                type="submit"
-                className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] text-base font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#72bf44]/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25"
-              >
-                Log in
-                <CheckCircle2 className="h-5 w-5 transition group-hover:scale-110" />
-              </button>
-            </form>
-
-            <div className="mt-6 rounded-3xl bg-[#f6f9f1] p-4 text-sm text-slate-600">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-white p-3 text-[#72bf44] shadow-sm">
-                  <Headphones className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-black text-slate-800">Need help logging in?</p>
-                  <p className="font-semibold">028 3836 1663 · info@gela.edu.vn</p>
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-5 text-center text-sm font-semibold text-slate-500">
-              Forgot your password?{" "}
-              <a href="/forgot-password" className="font-black text-[#5ea338] hover:underline">
-                Reset it here
-              </a>
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+  return <main lang={isEnglish ? 'en' : 'vi'} className='flex min-h-screen items-center justify-center bg-[#f6faf1] px-5 py-8 text-slate-950'>
+    <section className='w-full max-w-[420px]'>
+      <div className='mb-8 text-center'><Image src='/images/gela-logo.png' alt='GELA Education' width={132} height={64} priority className='mx-auto h-auto w-32' /><p className='mt-4 text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]'>GELA online</p><p className='mt-1 text-sm font-semibold text-slate-500'>Your Bridge to International Success</p><Link href={copy.toggleHref} className='mt-3 inline-block text-sm font-black text-[#5ea338] hover:underline'>{copy.language}</Link></div>
+      <div className='rounded-lg border border-[#dfe8d7] bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8'>
+        <div className='mb-7'><h1 className='text-3xl font-black text-slate-950'>{copy.heading}</h1><p className='mt-2 text-sm font-semibold leading-6 text-slate-600'>{copy.intro}</p></div>
+        {reset ? <p className='mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700'>{copy.reset}</p> : null}
+        {error ? <p className='mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600'>{copy.error}</p> : null}
+        <form action={loginAction} className='space-y-5'><input type='hidden' name='locale' value={isEnglish ? 'en-US' : 'vi-VN'} />
+          <div><label htmlFor='username' className='mb-2 block text-sm font-black text-slate-700'>{copy.account}</label><div className='flex h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15'><UserRound className='h-5 w-5 text-slate-400' /><input id='username' name='username' type='text' placeholder='demo.khang@gela.edu.vn' autoComplete='username' required className='h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-slate-900 outline-none placeholder:text-slate-400' /></div></div>
+          <div><label htmlFor='password' className='mb-2 block text-sm font-black text-slate-700'>{copy.password}</label><div className='flex h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15'><LockKeyhole className='h-5 w-5 text-slate-400' /><input id='password' name='password' type='password' placeholder={copy.passwordPlaceholder} autoComplete='current-password' required className='h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-slate-900 outline-none placeholder:text-slate-400' /></div></div>
+          <div><label htmlFor='otp' className='mb-2 block text-sm font-black text-slate-700'>{copy.otp}</label><input id='otp' name='otp' autoComplete='one-time-code' pattern='[A-Za-z0-9]{6,12}' maxLength={12} className='h-14 w-full rounded-lg border border-slate-200 px-4 text-base font-semibold outline-none focus:border-[#72bf44]' /></div>
+          <button id='login-submit' type='submit' className='flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-[#72bf44] text-base font-black text-white shadow-lg shadow-[#72bf44]/20 transition hover:bg-[#5ea338] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25'>{copy.signIn}<CheckCircle2 className='h-5 w-5' /></button>
+        </form>
+        <div className='mt-6 border-t border-slate-100 pt-6'><div className='flex items-start gap-3'><div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#fff7c2] text-[#9a7600]'><Headphones className='h-5 w-5' /></div><div><p className='font-black text-slate-900'>{copy.support}</p><p className='mt-1 text-sm font-semibold leading-6 text-slate-500'>028 3836 1663 · info@gela.edu.vn</p></div></div></div>
+        <p className='mt-6 text-center text-sm font-semibold text-slate-500'>{copy.forgot} <Link href={copy.forgotHref} className='font-black text-[#5ea338] hover:underline'>{copy.resetLink}</Link></p>
+        <p className='mt-3 text-center text-sm font-semibold text-slate-500'>{copy.noAccount} <Link href={copy.registerHref} className='font-black text-[#5ea338] hover:underline'>{copy.register}</Link></p>
+      </div>
+    </section>
+  </main>;
 }

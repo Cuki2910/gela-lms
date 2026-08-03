@@ -7,17 +7,20 @@ import { activityCompletion } from "@/server/db/schema/lessons";
 import { eq, and } from "drizzle-orm";
 
 import { requireUser } from "@/server/auth/session";
-import { getCourseIdForActivity, requireCourseAccess } from "@/features/courses/access";
+import { requireActivityAccess } from "@/features/courses/access";
 import { invalidateUserLearningCache } from "@/features/learning-cache";
-import { allowsFileType, MAX_MOCK_FILES } from "./file-validation";
+import { allowsFileType, allowsSubmissionContent, MAX_MOCK_FILES } from "./file-validation";
+import { generateId } from '@/lib/crypto';
+import { savePrivateFile } from '@/server/storage/local';
 
 export async function submitAssignment(
   assignmentId: string,
-  textResponse: string,
-  attachedFiles: Array<{ name: string; size: number; type: string }>
+  formData: FormData
 ) {
   try {
     const user = await requireUser();
+    const textResponse = String(formData.get('textResponse') ?? '').trim();
+    const attachedFiles = formData.getAll('files').filter((value): value is File => value instanceof File && value.size > 0);
 
     // 1. Verify assignment exists
     let assignment = await db.query.assignments.findFirst({
@@ -31,10 +34,11 @@ export async function submitAssignment(
     if (!assignment) {
       return { success: false, error: "Assignment not found" };
     }
-    const courseId = await getCourseIdForActivity(assignment.activityId);
-    if (!courseId) return { success: false, error: "Assignment not found" };
-    await requireCourseAccess(user.id, courseId);
+    await requireActivityAccess(user.id, assignment.activityId);
 
+    if (!allowsSubmissionContent(assignment.submissionType, textResponse, attachedFiles.length)) {
+      return { success: false, error: 'Submission does not match assignment requirements' };
+    }
     if (attachedFiles.length > MAX_MOCK_FILES) {
       return { success: false, error: "Too many files" };
     }
@@ -51,7 +55,7 @@ export async function submitAssignment(
       ),
     });
 
-    if (existingSubmission && !assignment.allowResubmit) {
+    if (existingSubmission && existingSubmission.status !== 'draft' && !assignment.allowResubmit) {
       return { success: false, error: "Bài tập này không cho phép nộp lại!" };
     }
 
@@ -97,12 +101,11 @@ export async function submitAssignment(
       });
     }
 
-    // ponytail: metadata-only mock upload; replace this path with S3/R2 storage when real uploads land.
     for (const fileItem of attachedFiles) {
-      const fileId = `file-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-      const storageKey = `uploads/${fileId}-${fileItem.name}`;
-      
-      // Write mock file info
+      const fileId = generateId();
+      const extension = fileItem.name.includes('.') ? `.${fileItem.name.split('.').pop()!.toLowerCase()}` : '';
+      const storageKey = `${fileId}${extension}`;
+      await savePrivateFile(storageKey, fileItem);
       await db.insert(files).values({
         id: fileId,
         uploadedBy: user.id,
@@ -113,18 +116,36 @@ export async function submitAssignment(
       });
 
       // Link file to submission
-      const linkId = `sf-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
       await db.insert(submissionFiles).values({
-        id: linkId,
+        id: generateId(),
         submissionId,
         fileId,
       });
     }
 
     invalidateUserLearningCache(user.id, ["courses"], ["courses"]);
-    return { success: true };
+    return { success: true, receiptId: submissionId };
   } catch (error) {
     console.error("Error in submitAssignment:", error);
     return { success: false, error: "Lỗi hệ thống khi nộp bài tập" };
+  }
+}
+
+
+export async function saveAssignmentDraft(assignmentId: string, formData: FormData) {
+  try {
+    const user = await requireUser();
+    const textResponse = String(formData.get('textResponse') ?? '').trim();
+    let assignment = await db.query.assignments.findFirst({ where: eq(assignments.id, assignmentId) });
+    if (!assignment) assignment = await db.query.assignments.findFirst({ where: eq(assignments.activityId, assignmentId) });
+    if (!assignment) return { success: false, error: 'Assignment not found' };
+    await requireActivityAccess(user.id, assignment.activityId);
+    const existing = await db.query.submissions.findFirst({ where: and(eq(submissions.assignmentId, assignment.id), eq(submissions.userId, user.id)) });
+    if (existing && existing.status !== 'draft' && !assignment.allowResubmit) return { success: false, error: 'Assignment cannot be changed after submission' };
+    if (existing) await db.update(submissions).set({ textResponse, status: 'draft' }).where(eq(submissions.id, existing.id));
+    else await db.insert(submissions).values({ id: generateId(), assignmentId: assignment.id, userId: user.id, textResponse, status: 'draft', submittedAt: null });
+    return { success: true };
+  } catch {
+    return { success: false, error: 'Could not save draft' };
   }
 }

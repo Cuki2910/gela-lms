@@ -3,6 +3,9 @@ import { getQuizDetails, getActiveAttempt, getAttemptDetails } from "@/features/
 import QuizAttemptView from "@/features/quizzes/components/quiz-attempt-view";
 import { requireUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
+import { requireActivityAccess } from '@/features/courses/access';
+import { getQuizAttemptQuestions } from '@/features/quizzes/attempt-order';
+import { getQuizOverrideForUser } from '@/features/quizzes/overrides';
 
 export default async function QuizAttemptPage({
   params,
@@ -23,9 +26,12 @@ export default async function QuizAttemptPage({
   if (!quizDetails) {
     redirect("/courses");
   }
+  if (quizDetails.activity) await requireActivityAccess(user.id, quizDetails.activity.id);
 
   // 3. Fetch current attempt responses
   const attemptDetails = await getAttemptDetails(activeAttempt.id, user.id);
+  const override = await getQuizOverrideForUser(quizDetails.id, user.id);
+  const attemptQuestions = getQuizAttemptQuestions(quizDetails.questions, activeAttempt.id, quizDetails.randomQuestionCount, quizDetails.shuffleOptions);
   
   // Format responses map: questionId -> { selectedOptionIds, textResponse }
   const initialResponses: Record<string, { selectedOptionIds?: string[]; textResponse?: string }> = {};
@@ -43,8 +49,9 @@ export default async function QuizAttemptPage({
       quiz={{
         id: quizDetails.id,
         title: quizDetails.title,
-        timeLimit: quizDetails.timeLimit || 600,
-        questions: quizDetails.questions.map((q) => ({
+        timeLimit: override?.timeLimit ?? quizDetails.timeLimit,
+        navigationMode: quizDetails.navigationMode === 'sequential' ? 'sequential' : 'free',
+        questions: attemptQuestions.map((q) => ({
           id: q.id,
           type: q.type,
           text: q.text,
@@ -58,6 +65,7 @@ export default async function QuizAttemptPage({
       attemptId={activeAttempt.id}
       startedAt={activeAttempt.startedAt}
       initialResponses={initialResponses}
+      locale={user.locale}
     />
   );
 }

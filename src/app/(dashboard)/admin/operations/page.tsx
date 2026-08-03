@@ -1,0 +1,16 @@
+import { createJobAction, retryJobAction, saveSettingAction } from "@/features/operations/actions";
+import { getOperationsDashboard } from "@/features/operations/queries";
+import { formatDateTime } from "@/lib/date-time";
+import { requireCapability } from "@/server/auth/authorization";
+import { requireUser } from "@/server/auth/session";
+
+const keys = ["branding_name", "timezone", "locale", "email_provider", "sms_provider", "file_policy", "feature_flags", "auth_login_max_attempts", "auth_login_window_seconds", "calendar_reminder_offsets"];
+
+export default async function OperationsPage() {
+  await requireCapability("role.manage");
+  const [user, dashboard] = await Promise.all([requireUser(), getOperationsDashboard()]);
+  const isEnglish = user.locale.startsWith("en");
+  const copy = isEnglish ? { title: "Operations", updated: "Updated", failed: "Failed jobs", save: "Save", job: "Job name", schedule: "Schedule job", name: "Name", status: "Status", attempts: "Attempts", error: "Error", retry: "Retry", none: "None" } : { title: "V\u1eadn h\u00e0nh", updated: "C\u1eadp nh\u1eadt", failed: "T\u00e1c v\u1ee5 l\u1ed7i", save: "L\u01b0u", job: "T\u00ean t\u00e1c v\u1ee5", schedule: "L\u1eadp l\u1ecbch t\u00e1c v\u1ee5", name: "T\u00ean", status: "Tr\u1ea1ng th\u00e1i", attempts: "L\u1ea7n th\u1eed", error: "L\u1ed7i", retry: "Th\u1eed l\u1ea1i", none: "Kh\u00f4ng c\u00f3" };
+  const values = new Map(dashboard.settings.map((setting) => [setting.key, setting.value]));
+  return <div className="space-y-6"><div><h1 className="text-3xl font-black">{copy.title}</h1><p className="text-sm text-slate-500">{copy.updated} {formatDateTime(dashboard.updatedAt, user.locale, user.timezone)} · {copy.failed}: {dashboard.failedJobs}</p></div><section className="grid gap-3 rounded-2xl bg-white p-5 shadow md:grid-cols-2">{keys.map((key) => <form key={key} action={saveSettingAction} className="flex gap-2"><label className="sr-only" htmlFor={key}>{key}</label><input type="hidden" name="key" value={key} /><input id={key} className="min-w-0 flex-1 rounded-xl border px-3 py-2" name="value" defaultValue={values.get(key) ?? ""} placeholder={key} required /><button className="rounded-xl border px-3 py-2 font-black">{copy.save}</button></form>)}</section><section className="rounded-2xl bg-white p-5 shadow"><form action={createJobAction} className="flex flex-col gap-2 sm:flex-row"><input name="name" required placeholder={copy.job} aria-label={copy.job} className="rounded-xl border px-3 py-2" /><button className="rounded-xl bg-slate-900 px-4 py-2 font-black text-white">{copy.schedule}</button></form><div className="mt-5 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th>{copy.name}</th><th>{copy.status}</th><th>{copy.attempts}</th><th>{copy.error}</th><th><span className="sr-only">{copy.retry}</span></th></tr></thead><tbody>{dashboard.jobs.map((job) => <tr key={job.id} className="border-t"><td className="py-3">{job.name}</td><td>{job.status}</td><td>{job.attempts}</td><td>{job.lastError ?? copy.none}</td><td>{job.status === "failed" ? <form action={retryJobAction}><input type="hidden" name="jobId" value={job.id} /><button className="rounded-lg border px-2 py-1 font-black">{copy.retry}</button></form> : null}</td></tr>)}</tbody></table></div></section></div>;
+}

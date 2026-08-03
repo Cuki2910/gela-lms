@@ -1,50 +1,35 @@
 "use server";
 
-import { db } from "@/server/db";
-import { chatMessages } from "@/server/db/schema/messages";
-import { requireUser } from "@/server/auth/session";
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 
-const TEACHER_USER_ID = "teacher-john-id";
+import { requireUser } from "@/server/auth/session";
+import { db } from "@/server/db";
+import { chatMessages, chatRoomMembers } from "@/server/db/schema/messages";
+
+import { createNotifications } from '@/features/notifications/actions';
 
 export async function sendChatMessage(chatRoomId: string, messageText: string) {
-  try {
-    const user = await requireUser();
+  const user = await requireUser();
+  const text = messageText.trim();
+  if (!text) return { success: false, error: "Tin nhắn trống" };
 
-    // 1. Insert student message
-    const studentMsgId = `msg-${Date.now()}`;
-    await db.insert(chatMessages).values({
-      id: studentMsgId,
-      chatRoomId,
-      senderId: user.id,
-      messageText,
-      sentAt: new Date(),
-    });
+  const membership = await db.query.chatRoomMembers.findFirst({
+    where: and(eq(chatRoomMembers.chatRoomId, chatRoomId), eq(chatRoomMembers.userId, user.id)),
+  });
+  if (!membership) return { success: false, error: "Bạn không thuộc hội thoại này" };
 
-    // 2. Simulate smart auto-reply from Teacher John (triggered in database)
-    const normalizedText = messageText.trim().toLowerCase();
-    let replyText = "Thầy chào bạn! Con học bài ngoan nhé. Thầy sẽ phản hồi sớm!";
+  const id = `msg-${Date.now()}-${user.id}`;
+  await db.insert(chatMessages).values({
+    id,
+    chatRoomId,
+    senderId: user.id,
+    messageText: text,
+    sentAt: new Date(),
+  });
 
-    if (normalizedText.includes("chào") || normalizedText.includes("hello") || normalizedText.includes("hi")) {
-      replyText = "Chào con nhé! Hôm nay con đã vào học tiếng Anh chưa? Thầy thấy con đạt điểm cao bài quiz từ vựng lắm đó! 🌟";
-    } else if (normalizedText.includes("nộp bài") || normalizedText.includes("xong") || normalizedText.includes("bài tập")) {
-      replyText = "Tuyệt vời! Thầy đã nhận được bài làm của con rồi. Thầy sẽ chấm và gửi nhận xét sớm nhé! 👍";
-    } else if (normalizedText.includes("khó") || normalizedText.includes("giúp")) {
-      replyText = "Con đang gặp khó khăn ở phần nào thế? Con có thể hỏi bố mẹ hỗ trợ hoặc ghi âm lại câu hỏi gửi thầy nhé! 📚";
-    }
-
-    // Insert reply message with a 1-second database timestamp offset
-    const teacherMsgId = `msg-reply-${Date.now()}`;
-    await db.insert(chatMessages).values({
-      id: teacherMsgId,
-      chatRoomId,
-      senderId: TEACHER_USER_ID,
-      messageText: replyText,
-      sentAt: new Date(Date.now() + 1000),
-    });
-
-    return { success: true };
-  } catch (error) {
-    console.error("Error in sendChatMessage:", error);
-    return { success: false, error: "Không thể gửi tin nhắn" };
-  }
+  revalidatePath("/messages");
+  const recipients = await db.select({ userId: chatRoomMembers.userId }).from(chatRoomMembers).where(eq(chatRoomMembers.chatRoomId, chatRoomId)).all();
+  await createNotifications(recipients.filter((recipient) => recipient.userId !== user.id).map((recipient) => recipient.userId), 'New message', `${user.name ?? 'A user'} sent you a message.`, 'message');
+  return { success: true, message: { id, senderId: user.id, senderName: user.name, messageText: text, sentAt: new Date() } };
 }

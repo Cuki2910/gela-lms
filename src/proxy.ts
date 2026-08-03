@@ -10,16 +10,19 @@ function hasAuthSession(request: NextRequest) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthenticated = hasAuthSession(request);
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
-  if (!isAuthenticated && pathname !== "/login") {
+  if (!isAuthenticated && !isAuthPage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  if (isAuthenticated && pathname === "/login") {
+  if (isAuthenticated && isAuthPage) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-gela-pathname', pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {
@@ -35,5 +38,6 @@ export const config = {
     "/parent/:path*",
     "/profile/:path*",
     "/login",
+    "/register",
   ],
 };

@@ -1,34 +1,52 @@
-import { db } from "@/server/db";
-import { activities, lessons, activityCompletion } from "@/server/db/schema/lessons";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from 'drizzle-orm';
+
+import { db } from '@/server/db';
+import {
+  activities,
+  activityCompletion,
+  lessonFlashcards,
+  lessons,
+} from '@/server/db/schema/lessons';
 
 export async function getLessonDetails(lessonId: string, userId: string) {
-  // Try by lesson ID first, then by activityId (course page links use activity IDs)
-  let lessonObj = await db.query.lessons.findFirst({
+  let lesson = await db.query.lessons.findFirst({
     where: eq(lessons.id, lessonId),
   });
-  if (!lessonObj) {
-    lessonObj = await db.query.lessons.findFirst({
+
+  if (!lesson) {
+    lesson = await db.query.lessons.findFirst({
       where: eq(lessons.activityId, lessonId),
     });
   }
-  if (!lessonObj) return null;
+
+  if (!lesson) return null;
 
   const activity = await db.query.activities.findFirst({
-    where: eq(activities.id, lessonObj.activityId),
+    where: eq(activities.id, lesson.activityId),
   });
   if (!activity) return null;
 
-  const completion = await db.query.activityCompletion.findFirst({
-    where: and(
-      eq(activityCompletion.activityId, activity.id),
-      eq(activityCompletion.userId, userId)
-    ),
-  });
+  const [completion, flashcards] = await Promise.all([
+    db.query.activityCompletion.findFirst({
+      where: and(
+        eq(activityCompletion.activityId, activity.id),
+        eq(activityCompletion.userId, userId),
+      ),
+    }),
+    lesson.kind === 'flashcard'
+      ? db
+        .select()
+        .from(lessonFlashcards)
+        .where(eq(lessonFlashcards.lessonId, lesson.id))
+        .orderBy(lessonFlashcards.sortOrder)
+        .all()
+      : Promise.resolve([]),
+  ]);
 
   return {
-    ...lessonObj,
+    ...lesson,
     activity,
-    completed: !!completion,
+    completed: Boolean(completion),
+    flashcards,
   };
 }

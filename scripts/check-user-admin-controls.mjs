@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const [actions, page] = await Promise.all([readFile('src/features/users/actions.ts', 'utf8'), readFile('src/app/(dashboard)/admin/users/page.tsx', 'utf8')]);
+assert.match(actions, /unlockUserAction/);
+assert.match(actions, /db\.delete\(loginAttempts\)/);
+assert.match(actions, /user\.login_unlocked/);
+assert.match(actions, /revokeUserSessionsAction/);
+assert.match(actions, /sessionInvalidBefore: new Date\(\)/);
+assert.match(actions, /user\.sessions_revoked/);
+assert.match(page, /action=\{unlockUserAction\}/);
+assert.match(page, /action=\{revokeUserSessionsAction\}/);
+console.log('user admin control checks passed');

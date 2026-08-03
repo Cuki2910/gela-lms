@@ -1,193 +1,141 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useTransition } from "react";
-import { sendChatMessage } from "../actions";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Send } from "lucide-react";
 
-interface ChatMessage {
+import { sendChatMessage } from "../actions";
+
+type ChatMessage = {
   id: string;
   senderId: string;
+  senderName: string;
   messageText: string;
-  sentAt: Date;
-}
+  sentAt: Date | string | number;
+};
 
-interface ChatBoxProps {
+type ChatBoxProps = {
   initialMessages: ChatMessage[];
   chatRoomId: string;
   currentUserId: string;
+  title: string;
+  locale: string;
+  timezone: string;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "?";
 }
 
-export default function ChatBox({ initialMessages, chatRoomId, currentUserId }: ChatBoxProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+function timeLabel(value: ChatMessage["sentAt"], locale: string, timezone: string) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { timeZone: timezone, hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
+export default function ChatBox({ initialMessages, chatRoomId, currentUserId, title, locale, timezone }: ChatBoxProps) {
+  const isEnglish = locale.startsWith('en');
+  const copy = isEnglish ? { you: 'You', error: 'Could not send message.', private: 'Private conversation', empty: 'No messages in this conversation.', placeholder: 'Write a message...', send: 'Send message' } : { you: 'Bạn', error: 'Không thể gửi tin nhắn.', private: 'Hội thoại riêng tư', empty: 'Chưa có tin nhắn trong hội thoại này.', placeholder: 'Viết tin nhắn...', send: 'Gửi tin nhắn' };
+  const [messages, setMessages] = useState(initialMessages);
   const [inputText, setInputText] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const chatEndRef = useRef<HTMLDivElement>(null);
   const localIdRef = useRef(0);
 
-  const CURRENT_USER_ID = currentUserId;
-  const TEACHER_USER_ID = "teacher-john-id";
-
-  const quickReplies = [
-    "Con chào thầy ạ! 👋",
-    "Con đã nộp bài tập rồi ạ! 👍",
-    "Bài học hôm nay rất vui ạ! 🎉",
-    "Thầy giải thích giúp con phần này với ạ! 📚"
-  ];
-
-  // Auto scroll to bottom
-  const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSend = (textToSend: string) => {
-    if (!textToSend.trim()) return;
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const text = inputText.trim();
+    if (!text) return;
 
-    // 1. Immediately append student message to local state
-    const studentMsg: ChatMessage = {
+    const localMessage: ChatMessage = {
       id: `local-${chatRoomId}-${localIdRef.current++}`,
-      senderId: CURRENT_USER_ID,
-      messageText: textToSend,
+      senderId: currentUserId,
+      senderName: copy.you,
+      messageText: text,
       sentAt: new Date(),
     };
-    setMessages((prev) => [...prev, studentMsg]);
+    setMessages((current) => [...current, localMessage]);
     setInputText("");
+    setError(null);
 
-    // 2. Trigger server action
     startTransition(async () => {
-      const res = await sendChatMessage(chatRoomId, textToSend);
-      if (res.success) {
-        // To simulate Teacher John's smart reply in a lively way:
-        // We set a 1-second timeout, then simulate adding the reply to local state!
-        setTimeout(() => {
-          let replyText = "Thầy chào Khang! Con học bài ngoan nhé. Thầy sẽ phản hồi sớm!";
-          const normalized = textToSend.trim().toLowerCase();
-          
-          if (normalized.includes("chào") || normalized.includes("hello") || normalized.includes("hi")) {
-            replyText = "Chào Khang nhé! Hôm nay con đã vào học tiếng Anh chưa? Thầy thấy con đạt điểm cao bài quiz từ vựng lắm đó! 🌟";
-          } else if (normalized.includes("nộp bài") || normalized.includes("xong") || normalized.includes("bài tập")) {
-            replyText = "Tuyệt vời! Thầy đã nhận được bài làm của con rồi. Thầy sẽ chấm và gửi nhận xét sớm cho Khang nhé! 👍";
-          } else if (normalized.includes("khó") || normalized.includes("giúp")) {
-            replyText = "Con đang gặp khó khăn ở phần nào thế? Con có thể hỏi bố mẹ hỗ trợ hoặc ghi âm lại câu hỏi gửi thầy nhé! 📚";
-          } else if (normalized.includes("vui")) {
-            replyText = "Thầy rất vui vì con thích bài giảng hôm nay! Tiếp tục học tập chăm chỉ để tích sao vàng nhé con! 🌟🎉";
-          }
-
-          const teacherReply: ChatMessage = {
-            id: `local-reply-${chatRoomId}-${localIdRef.current++}`,
-            senderId: TEACHER_USER_ID,
-            messageText: replyText,
-            sentAt: new Date(),
-          };
-
-          setMessages((prev) => [...prev, teacherReply]);
-        }, 1000);
+      const result = await sendChatMessage(chatRoomId, text);
+      if (!result.success) {
+        setError(result.error ?? copy.error);
+        setMessages((current) => current.filter((message) => message.id !== localMessage.id));
       }
     });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleSend(inputText);
-  };
+  }
 
   return (
-    <div className="max-w-2xl mx-auto bg-white rounded-[35px] border border-gray-100 shadow-md overflow-hidden flex flex-col h-[580px]">
-      
-      {/* 1. Header: Teacher Profile */}
-      <div className="bg-gradient-to-r from-[#72bf44]/90 to-[#5ea338] p-5 text-white flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center font-bold text-gray-800 text-lg shadow-md border-2 border-white">
-              TJ
-            </div>
-            {/* Status indicator */}
-            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-400 border-2 border-white rounded-full"></span>
-          </div>
-          <div>
-            <h3 className="font-extrabold text-base leading-none">Teacher John</h3>
-            <span className="text-[10px] text-white/70 font-semibold uppercase tracking-wider block mt-1">
-              Giáo viên bản ngữ (GELA)
-            </span>
-          </div>
-        </div>
-        <span className="text-xs bg-white/20 backdrop-blur-md px-3 py-1 rounded-full font-bold">
-          Trực tuyến
-        </span>
-      </div>
+    <section className="flex h-[580px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <header className="border-b border-gray-100 bg-[#72bf44] p-5 text-white">
+        <h2 className="text-lg font-black">{title}</h2>
+        <p className="mt-1 text-xs font-semibold text-white/80">{copy.private}</p>
+      </header>
 
-      {/* 2. Messages Log */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50/50">
-        {messages.map((msg) => {
-          const isStudent = msg.senderId === CURRENT_USER_ID;
-          return (
-            <div 
-              key={msg.id}
-              className={`flex ${isStudent ? "justify-end" : "justify-start"} items-end gap-2`}
-            >
-              {!isStudent && (
-                <div className="w-8 h-8 rounded-full bg-[#ffd101] flex items-center justify-center text-xs font-extrabold text-gray-800 shadow-sm border border-white shrink-0">
-                  TJ
+      <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50/60 p-5">
+        {messages.length > 0 ? (
+          messages.map((message) => {
+            const isMine = message.senderId === currentUserId;
+
+            return (
+              <div key={message.id} className={`flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`}>
+                {!isMine ? (
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#ffd101] text-xs font-black text-slate-900">
+                    {initials(message.senderName)}
+                  </div>
+                ) : null}
+
+                <div className={`max-w-[76%] rounded-2xl px-4 py-3 text-sm font-semibold leading-6 shadow-sm ${
+                  isMine ? "rounded-br-sm bg-[#72bf44] text-white" : "rounded-bl-sm border border-gray-100 bg-white text-gray-700"
+                }`}>
+                  {!isMine ? <p className="mb-1 text-xs font-black text-gray-400">{message.senderName}</p> : null}
+                  <p>{message.messageText}</p>
+                  <span className={`mt-1 block text-right text-[10px] ${isMine ? "text-white/70" : "text-gray-400"}`}>
+                    {timeLabel(message.sentAt, locale, timezone)}
+                  </span>
                 </div>
-              )}
-              
-              <div 
-                className={`max-w-[75%] p-4 rounded-[22px] text-sm font-semibold shadow-sm leading-relaxed ${
-                  isStudent
-                    ? "bg-[#72bf44] text-white rounded-br-sm"
-                    : "bg-white text-gray-700 rounded-bl-sm border border-gray-100"
-                }`}
-              >
-                <p>{msg.messageText}</p>
-                <span className={`text-[9px] block text-right mt-1.5 ${isStudent ? "text-white/70" : "text-gray-400"}`}>
-                  {new Date(msg.sentAt).toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}
-                </span>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        ) : (
+          <div className="grid h-full place-items-center text-center">
+            <p className="text-sm font-semibold text-gray-500">{copy.empty}</p>
+          </div>
+        )}
         <div ref={chatEndRef} />
       </div>
 
-      {/* 3. Preselected Quick Replies */}
-      <div className="px-5 py-3 border-t border-gray-50 flex flex-wrap gap-2 justify-center bg-white">
-        {quickReplies.map((reply, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => handleSend(reply)}
-            disabled={isPending}
-            className="text-xs font-bold bg-gray-50 hover:bg-[#e8f5e1] hover:text-[#5ea338] px-3.5 py-2 rounded-full border border-gray-100 transition-all select-none disabled:opacity-50"
-          >
-            {reply}
-          </button>
-        ))}
-      </div>
+      {error ? <p className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm font-bold text-red-600">{error}</p> : null}
 
-      {/* 4. Text Input Form */}
-      <form 
-        onSubmit={handleSubmit}
-        className="p-4 border-t border-gray-100 bg-white flex items-center gap-3"
-      >
+      <form onSubmit={handleSubmit} className="flex items-center gap-3 border-t border-gray-100 bg-white p-4">
         <input
           type="text"
           value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          placeholder="Viết tin nhắn cho thầy cô tại đây nhé... ✏️"
+          onChange={(event) => setInputText(event.target.value)}
+          placeholder={copy.placeholder}
           disabled={isPending}
-          className="flex-1 h-12 bg-gray-50 rounded-2xl border-2 border-gray-100 px-5 font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-[#72bf44]/50 focus:border-[#72bf44] transition-all placeholder:text-gray-400"
+          className="h-12 flex-1 rounded-2xl border-2 border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-700 outline-none transition focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/30 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!inputText.trim() || isPending}
-          className="w-12 h-12 rounded-2xl bg-[#72bf44] hover:bg-[#5ea338] text-white flex items-center justify-center shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#72bf44] text-white shadow-sm transition hover:bg-[#5ea338] disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label={copy.send}
         >
-          <Send className="w-5 h-5" />
+          <Send className="h-5 w-5" />
         </button>
       </form>
-    </div>
+    </section>
   );
 }

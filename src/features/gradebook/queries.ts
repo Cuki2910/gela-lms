@@ -8,6 +8,7 @@ import { courseSections, courses, enrollments } from "@/server/db/schema/courses
 import { activities } from "@/server/db/schema/lessons";
 import { quizAttempts, quizzes } from "@/server/db/schema/quizzes";
 import { calculateCourseGrade, GradeEntry } from "./calculator";
+import { activeEnrollmentCondition } from '@/features/courses/enrollment-access';
 
 type GradeItem = {
   id: string;
@@ -47,10 +48,10 @@ async function getStudentGradesSummaryUncached(userId: string) {
         and(
           eq(enrollments.courseId, courses.id),
           eq(enrollments.userId, userId),
-          eq(enrollments.status, "active")
+          activeEnrollmentCondition()
         )
       )
-      .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.status, "submitted"), eq(quizzes.visible, true)))
+      .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.status, "submitted"), eq(quizzes.visible, true), eq(activities.gradesReleased, true)))
       .all(),
     db
       .select({
@@ -72,10 +73,10 @@ async function getStudentGradesSummaryUncached(userId: string) {
         and(
           eq(enrollments.courseId, courses.id),
           eq(enrollments.userId, userId),
-          eq(enrollments.status, "active")
+          activeEnrollmentCondition()
         )
       )
-      .where(and(eq(submissions.userId, userId), eq(submissions.status, "graded")))
+      .where(and(eq(submissions.userId, userId), eq(submissions.status, "graded"), eq(activities.gradesReleased, true)))
       .all(),
   ]);
 

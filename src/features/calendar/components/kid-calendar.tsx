@@ -1,207 +1,183 @@
 "use client";
 
-import React, { useState } from "react";
-import { Calendar as CalendarIcon, Info } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Calendar as CalendarIcon, Clock3, Video } from "lucide-react";
 
-interface CalendarEvent {
+type CalendarEvent = {
   id: string;
   title: string;
   description: string | null;
-  eventType: string; // 'live_class' | 'deadline' | 'holiday'
-  eventDate: Date;
-}
+  eventType: string;
+  eventDate: Date | string | number;
+  hasMeetingLink: string | null;
+  hasRecording: string | null;
+  meetingStatus: string | null;
+};
 
-interface KidCalendarProps {
+type KidCalendarProps = {
   events: CalendarEvent[];
+  locale?: string;
+  timezone?: string;
+};
+
+const monthNames = [
+  "Tháng 1",
+  "Tháng 2",
+  "Tháng 3",
+  "Tháng 4",
+  "Tháng 5",
+  "Tháng 6",
+  "Tháng 7",
+  "Tháng 8",
+  "Tháng 9",
+  "Tháng 10",
+  "Tháng 11",
+  "Tháng 12",
+];
+
+const weekdayNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+const eventLabels: Record<string, string> = {
+  live_class: "Lớp học",
+  deadline: "Hạn nộp",
+  holiday: "Nghỉ lễ",
+};
+
+function toDate(value: CalendarEvent["eventDate"]) {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export default function KidCalendar({ events }: KidCalendarProps) {
+function formatEventTime(value: CalendarEvent["eventDate"], locale: string, timezone: string) {
+  const date = toDate(value);
+  if (!date) return "Chưa có giờ";
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: timezone,
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export default function KidCalendar({ events, locale = "vi-VN", timezone = "Asia/Ho_Chi_Minh" }: KidCalendarProps) {
   const now = new Date();
   const [currentYear] = useState(now.getFullYear());
-  const [currentMonth] = useState(now.getMonth()); // 0-indexed
+  const [currentMonth] = useState(now.getMonth());
+  const [selectedEventId, setSelectedEventId] = useState(events[0]?.id ?? null);
 
-  const monthNames = [
-    "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
-    "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
-  ];
+  const dayCells = useMemo(() => {
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const firstDayRaw = new Date(currentYear, currentMonth, 1).getDay();
+    const firstDayIndex = firstDayRaw === 0 ? 6 : firstDayRaw - 1;
+    return [...Array(firstDayIndex).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
+  }, [currentMonth, currentYear]);
 
-  // Helper: get number of days in current month
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const selectedEvent = events.find((event) => event.id === selectedEventId) ?? events[0] ?? null;
 
-  // Helper: get first day of month (0 = Sun, 1 = Mon, etc.)
-  // We want to map it to Mon-indexed (0 = Mon, 6 = Sun)
-  const firstDayIndexRaw = new Date(currentYear, currentMonth, 1).getDay();
-  const firstDayIndex = firstDayIndexRaw === 0 ? 6 : firstDayIndexRaw - 1;
-
-  // Selected event for info popup
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
-
-  // Generate calendar days grid array
-  const dayCells = [];
-  for (let i = 0; i < firstDayIndex; i++) {
-    dayCells.push(null); // empty cells before first day
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    dayCells.push(i);
-  }
-
-  const getDayEvents = (day: number) => {
-    return events.filter(e => {
-      const d = new Date(e.eventDate);
-      return d.getFullYear() === currentYear && d.getMonth() === currentMonth && d.getDate() === day;
+  function getDayEvents(day: number) {
+    return events.filter((event) => {
+      const date = toDate(event.eventDate);
+      return date?.getFullYear() === currentYear && date.getMonth() === currentMonth && date.getDate() === day;
     });
-  };
-
-  const getSticker = (type: string) => {
-    switch (type) {
-      case "live_class": return "🎒";
-      case "deadline": return "📝";
-      case "holiday": return "🎉";
-      default: return "⭐";
-    }
-  };
-
-  const weekdayNames = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"];
+  }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
-      
-      {/* Left panel: Calendar Grid */}
-      <div className="lg:col-span-2 bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-md space-y-6">
-        
-        {/* Month Header Banner */}
-        <div className="flex justify-between items-center bg-[#e8f5e1] px-6 py-4 rounded-2xl">
-          <h2 className="text-xl font-extrabold text-gray-800 flex items-center gap-2 leading-none">
-            <CalendarIcon className="w-5 h-5 text-[#72bf44]" />
-            {monthNames[currentMonth]} - Năm {currentYear}
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#e8f5e1] px-5 py-4">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-gray-800">
+            <CalendarIcon className="h-5 w-5 text-[#72bf44]" />
+            {monthNames[currentMonth]} - {currentYear}
           </h2>
-          <span className="text-xs font-black bg-[#72bf44] text-white px-3 py-1 rounded-full uppercase">
-            Học tập
-          </span>
+          <span className="rounded-full bg-[#72bf44] px-3 py-1 text-xs font-black uppercase text-white">Lịch</span>
         </div>
 
-        {/* Days grid */}
-        <div className="space-y-2">
-          {/* Weekday titles */}
-          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-black text-gray-400 uppercase tracking-wider">
-            {weekdayNames.map((dayName, idx) => (
-              <div key={idx} className="py-2">
-                {dayName}
-              </div>
-            ))}
-          </div>
+        <div className="mt-5 grid grid-cols-7 gap-1.5 text-center text-xs font-black uppercase text-gray-400">
+          {weekdayNames.map((dayName) => (
+            <div key={dayName} className="py-2">
+              {dayName}
+            </div>
+          ))}
+        </div>
 
-          {/* Calendar day cells */}
-          <div className="grid grid-cols-7 gap-2">
-            {dayCells.map((day, idx) => {
-              if (day === null) {
-                return <div key={`empty-${idx}`} className="aspect-square bg-gray-50/20 rounded-2xl" />;
-              }
+        <div className="mt-2 grid grid-cols-7 gap-2">
+          {dayCells.map((day, index) => {
+            if (day === null) return <div key={`empty-${index}`} className="aspect-square rounded-2xl bg-gray-50/40" />;
 
-              const dayEvents = getDayEvents(day);
-              const isToday = now.getDate() === day && now.getMonth() === currentMonth && now.getFullYear() === currentYear;
+            const dayEvents = getDayEvents(day);
+            const isToday = now.getDate() === day && now.getMonth() === currentMonth && now.getFullYear() === currentYear;
 
-              return (
-                <div
-                  key={`day-${day}`}
-                  onClick={() => dayEvents.length > 0 && setSelectedEvent(dayEvents[0])}
-                  className={`aspect-square rounded-2xl border p-2 flex flex-col justify-between items-center transition-all cursor-pointer select-none relative group ${
-                    isToday
-                      ? "border-[#72bf44] bg-[#e8f5e1]/40 font-black text-gray-800"
-                      : dayEvents.length > 0
-                      ? "border-green-100 bg-green-50/20 hover:bg-green-50 text-gray-700 hover:shadow-md"
-                      : "border-gray-50 bg-white hover:bg-gray-50 text-gray-500"
+            return (
+              <button
+                key={`day-${day}`}
+                type="button"
+                onClick={() => dayEvents[0] && setSelectedEventId(dayEvents[0].id)}
+                className={`aspect-square rounded-2xl border p-2 text-left transition ${
+                  isToday
+                    ? "border-[#72bf44] bg-[#e8f5e1] text-gray-900"
+                    : dayEvents.length > 0
+                      ? "border-green-100 bg-green-50 text-gray-800 hover:border-[#72bf44]"
+                      : "border-gray-100 bg-white text-gray-500 hover:bg-gray-50"
+                }`}
+              >
+                <span className="block text-sm font-black">{day}</span>
+                {dayEvents.length > 0 ? (
+                  <span className="mt-2 block truncate rounded-full bg-white px-2 py-1 text-[10px] font-black text-[#5ea338]">
+                    {dayEvents.length} lịch
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <aside className="space-y-4">
+        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <h3 className="text-lg font-extrabold text-gray-800">Sự kiện gần nhất</h3>
+          <div className="mt-4 space-y-3">
+            {events.length > 0 ? (
+              events.slice(0, 6).map((event) => (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => setSelectedEventId(event.id)}
+                  className={`w-full rounded-2xl border p-3 text-left transition ${
+                    event.id === selectedEvent?.id ? "border-[#72bf44] bg-[#e8f5e1]" : "border-gray-100 bg-white hover:bg-gray-50"
                   }`}
                 >
-                  <span className="text-xs md:text-sm font-bold">{day}</span>
-                  
-                  {/* Event Sticker Badge */}
-                  {dayEvents.length > 0 && (
-                    <div className="text-lg md:text-xl transform group-hover:scale-110 transition-transform">
-                      {getSticker(dayEvents[0].eventType)}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Right panel: Event details */}
-      <div className="space-y-6">
-        
-        {/* Info panel */}
-        <div className="bg-white rounded-[35px] border border-gray-100 p-6 shadow-md space-y-6 h-full flex flex-col justify-between">
-          <div className="space-y-6">
-            <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3 flex items-center gap-2">
-              <Info className="w-5 h-5 text-[#72bf44]" />
-              Chi tiết hoạt động
-            </h3>
-
-            {selectedEvent ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl">
-                    {getSticker(selectedEvent.eventType)}
-                  </span>
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-gray-400 block">
-                      Loại sự kiện
-                    </span>
-                    <span className="text-xs font-black text-[#5ea338] bg-[#e8f5e1] px-2.5 py-0.5 rounded-full inline-block">
-                      {selectedEvent.eventType === "live_class" && "Lớp học Online"}
-                      {selectedEvent.eventType === "deadline" && "Hạn nộp bài"}
-                      {selectedEvent.eventType === "holiday" && "Ngày nghỉ lễ"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-1 pt-2">
-                  <h4 className="font-extrabold text-gray-800 text-base leading-tight">
-                    {selectedEvent.title}
-                  </h4>
-                  <p className="text-xs font-bold text-gray-400">
-                    Thời gian: {new Date(selectedEvent.eventDate).toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })} - Ngày {new Date(selectedEvent.eventDate).getDate()}
+                  <p className="text-sm font-black text-gray-900">{event.title}</p>
+                  <p className="mt-1 flex items-center gap-1 text-xs font-bold text-gray-500">
+                    <Clock3 className="h-3.5 w-3.5" />
+                    {formatEventTime(event.eventDate, locale, timezone)}
                   </p>
-                </div>
-
-                <p className="text-sm font-semibold text-gray-500 leading-relaxed bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                  {selectedEvent.description || "Không có mô tả chi tiết."}
-                </p>
-              </div>
+                </button>
+              ))
             ) : (
-              <div className="text-center py-12 text-gray-400 space-y-2">
-                <span className="text-4xl block">👉</span>
-                <p className="text-xs font-bold leading-normal">
-                  Bé hãy nhấp chuột vào ngày có chứa **nhãn dán** 🎒 📝 🎉 trên lịch để xem chi tiết hoạt động học tập nhé!
-                </p>
-              </div>
+              <p className="rounded-2xl bg-gray-50 p-4 text-sm font-semibold text-gray-500">Chưa có lịch học.</p>
             )}
           </div>
+        </section>
 
-          {/* Sticker Legend guide */}
-          <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2.5">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">
-              Chú giải nhãn dán:
+        {selectedEvent ? (
+          <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-xs font-black text-[#5ea338]">
+              {eventLabels[selectedEvent.eventType] ?? "Sự kiện"}
             </span>
-            <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold text-gray-600">
-              <div className="flex flex-col items-center">
-                <span className="text-xl">🎒</span>
-                <span>Lớp học</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xl">📝</span>
-                <span>Hạn nộp</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xl">🎉</span>
-                <span>Ngày nghỉ</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            <h3 className="mt-3 text-lg font-extrabold text-gray-900">{selectedEvent.title}</h3>
+            <p className="mt-2 text-sm font-bold text-gray-500">{formatEventTime(selectedEvent.eventDate, locale, timezone)}</p>
+            {selectedEvent.description ? <p className="mt-4 text-sm font-semibold leading-6 text-gray-600">{selectedEvent.description}</p> : null}
+            {selectedEvent.eventType === "live_class" && selectedEvent.hasMeetingLink && selectedEvent.meetingStatus !== "cancelled" ? (
+              <a href={`/api/live-classes/${selectedEvent.id}/join`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#72bf44] px-4 py-3 text-sm font-black text-white">
+                <Video className="h-4 w-4" />
+                Vào lớp học
+              </a>
+            ) : null}
+            {selectedEvent.eventType === "live_class" && selectedEvent.hasRecording ? <a href={`/api/live-classes/${selectedEvent.id}/recording`} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#72bf44] px-4 py-3 text-sm font-black text-[#5ea338]">Recording</a> : null}
+          </section>
+        ) : null}
+      </aside>
     </div>
   );
 }

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const [actions, schema] = await Promise.all([readFile('src/features/auth/actions.ts', 'utf8'), readFile('src/server/db/schema/password_resets.ts', 'utf8')]);
+assert.match(schema, /expiresAt/);
+assert.match(schema, /usedAt/);
+assert.match(actions, /isNull\(passwordResets\.usedAt\)/);
+assert.match(actions, /reset\.expiresAt < new Date\(\)/);
+assert.match(actions, /set\(\{ usedAt: new Date\(\) \}\)/);
+assert.match(actions, /auth\.password_reset_requested/);
+assert.match(actions, /auth\.password_reset_completed/);
+console.log('password reset checks passed');
