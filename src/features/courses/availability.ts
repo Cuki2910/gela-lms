@@ -9,13 +9,26 @@ import { quizAttempts, quizzes } from '@/server/db/schema/quizzes';
 import { users } from '@/server/db/schema/users';
 
 type ActivityAvailability = typeof activities.$inferSelect;
+export type ActivityAvailabilityProfile = Pick<typeof users.$inferSelect, 'roleId' | 'campusId' | 'status'>;
 
-export async function isActivityAvailable(activity: ActivityAvailability, userId: string, now = new Date()) {
+export async function getActivityAvailabilityProfile(userId: string): Promise<ActivityAvailabilityProfile | null> {
+  return (await db
+    .select({ roleId: users.roleId, campusId: users.campusId, status: users.status })
+    .from(users)
+    .where(eq(users.id, userId))
+    .get()) ?? null;
+}
+
+export async function isActivityAvailable(
+  activity: ActivityAvailability,
+  userId: string,
+  now = new Date(),
+  availabilityProfile?: ActivityAvailabilityProfile | null,
+) {
   if (!activity.visible || (activity.availableFrom && activity.availableFrom > now) || (activity.availableUntil && activity.availableUntil <= now)) return false;
   if (activity.profileField && activity.profileValue) {
-    const user = await db.select({ roleId: users.roleId, campusId: users.campusId, status: users.status }).from(users).where(eq(users.id, userId)).get();
-    const profile = { roleId: user?.roleId ?? null, campusId: user?.campusId ?? null, status: user?.status ?? null };
-    if (!user || !['roleId', 'campusId', 'status'].includes(activity.profileField) || (profile[activity.profileField as keyof typeof profile] ?? '') !== activity.profileValue) return false;
+    const profile = availabilityProfile ?? await getActivityAvailabilityProfile(userId);
+    if (!profile || !['roleId', 'campusId', 'status'].includes(activity.profileField) || (profile[activity.profileField as keyof ActivityAvailabilityProfile] ?? '') !== activity.profileValue) return false;
   }
   if (!activity.prerequisiteActivityId) return true;
   const completed = await db.select({ id: activityCompletion.id }).from(activityCompletion).where(and(eq(activityCompletion.userId, userId), eq(activityCompletion.activityId, activity.prerequisiteActivityId))).get();

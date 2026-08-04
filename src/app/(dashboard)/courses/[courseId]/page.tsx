@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/server/auth/session";
-import { getCourseWithSections, getEnrolledCourses, getEnrollment } from "@/features/courses/queries";
+import { getCourseWithSections, getEnrolledCourses } from "@/features/courses/queries";
 import { requireCourseAccess } from '@/features/courses/access';
 import { addSectionAction, copySectionAction, moveSectionAction, setActivityAvailabilityAction, setActivityCompletionAction, setSectionVisibilityAction } from "@/features/courses/actions";
 import { getCourseGroups } from '@/features/courses/groups';
@@ -41,18 +41,20 @@ export default async function CourseDetailPage({
   const course = await getCourseWithSections(courseId, user.id);
   if (!course) notFound();
 
-  const enrollment = await getEnrollment(user.id, courseId);
   const isAdmin = user.roleId === "admin";
-  const isAssignedTeacher = user.roleId === "teacher" && enrollment?.role === "teacher";
+  const isAssignedTeacher = user.roleId === "teacher" && course.viewerEnrollmentRole === "teacher";
   const canEdit = isAdmin || isAssignedTeacher;
 
   const totalActivities = course.sections.reduce((sum, s) => sum + s.totalCount, 0);
   const completedActivities = course.sections.reduce((sum, s) => sum + s.completedCount, 0);
   const progress = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
   const allActivities = course.sections.flatMap((section) => section.activities);
-  const groupData = canEdit ? await getCourseGroups(courseId) : null;
-  const editableCourses = canEdit ? (await getEnrolledCourses(user.id)).filter((item) => item.enrollmentRole === 'teacher') : [];
-  const announcements = await getCourseAnnouncements(courseId);
+  const [groupData, enrolledCourses, announcements] = await Promise.all([
+    canEdit ? getCourseGroups(courseId) : Promise.resolve(null),
+    canEdit ? getEnrolledCourses(user.id) : Promise.resolve([]),
+    getCourseAnnouncements(courseId),
+  ]);
+  const editableCourses = enrolledCourses.filter((item) => item.enrollmentRole === 'teacher');
 
   const copy = user.locale.startsWith('en') ? {
     course: 'Course', attendance: 'Attendance', releaseGrades: 'Release grades', groups: 'Groups', activities: 'activities', learningPath: 'Learning path', progress: 'Progress', completed: 'Completed', announcements: 'Announcements', courseUpdates: 'Course updates', post: 'Post', noAnnouncements: 'No announcements yet.', title: 'Title', announcementBody: 'Message for course participants',

@@ -13,7 +13,7 @@ import { COURSES_TAG, userCoursesTag } from "@/features/learning-cache";
 import { activeEnrollmentCondition } from './enrollment-access';
 import { requireCourseRole } from './access';
 import { hasScopedCapability } from '@/server/auth/authorization';
-import { isActivityAvailable } from './availability';
+import { getActivityAvailabilityProfile, isActivityAvailable } from './availability';
 import { isPassingQuizScore } from '@/features/quizzes/completion';
 
 /** Courses the user is enrolled in, with progress stats */
@@ -131,67 +131,81 @@ export async function getAllCourses() {
 
 /** Single course with sections and activities */
 export async function getCourseWithSections(courseId: string, userId?: string) {
-  const course = await db.select().from(courses).where(eq(courses.id, courseId)).get();
+  const [course, enrollment, allSections] = await Promise.all([
+    db.select().from(courses).where(eq(courses.id, courseId)).get(),
+    userId
+      ? db.select({ role: enrollments.role }).from(enrollments).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId), activeEnrollmentCondition())).get()
+      : Promise.resolve(null),
+    db
+      .select()
+      .from(courseSections)
+      .where(eq(courseSections.courseId, courseId))
+      .orderBy(asc(courseSections.sortOrder))
+      .all(),
+  ]);
   if (!course) return null;
 
-  const enrollment = userId ? await db.select({ role: enrollments.role }).from(enrollments).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId), activeEnrollmentCondition())).get() : null;
-
-  const allSections = await db
-    .select()
-    .from(courseSections)
-    .where(eq(courseSections.courseId, courseId))
-    .orderBy(asc(courseSections.sortOrder))
-    .all();
   const sections = enrollment?.role === 'student' ? allSections.filter((section) => section.visible) : allSections;
 
   const sectionIds = sections.map((section) => section.id);
-  const acts = sectionIds.length > 0
-    ? await db.select().from(activities).where(inArray(activities.sectionId, sectionIds)).orderBy(asc(activities.sortOrder)).all()
-    : [];
-  const resources = sectionIds.length > 0
-    ? await db.select().from(courseResources).where(inArray(courseResources.sectionId, sectionIds)).orderBy(asc(courseResources.sortOrder)).all()
-    : [];
-  const memberGroups = userId && course.groupMode === 'separate' && enrollment?.role === 'student'
-    ? await db.select({ groupId: courseGroupMembers.groupId }).from(courseGroupMembers).where(eq(courseGroupMembers.userId, userId)).all()
-    : [];
+  const [acts, resources, memberGroups] = await Promise.all([
+    sectionIds.length > 0
+      ? db.select().from(activities).where(inArray(activities.sectionId, sectionIds)).orderBy(asc(activities.sortOrder)).all()
+      : Promise.resolve([]),
+    sectionIds.length > 0
+      ? db.select().from(courseResources).where(inArray(courseResources.sectionId, sectionIds)).orderBy(asc(courseResources.sortOrder)).all()
+      : Promise.resolve([]),
+    userId && course.groupMode === 'separate' && enrollment?.role === 'student'
+      ? db.select({ groupId: courseGroupMembers.groupId }).from(courseGroupMembers).where(eq(courseGroupMembers.userId, userId)).all()
+      : Promise.resolve([]),
+  ]);
   const memberGroupIds = new Set(memberGroups.map((membership) => membership.groupId));
   const groupVisibleActs = enrollment?.role === 'student'
     ? acts.filter((activity) => activity.visible && (course.groupMode !== 'separate' || !activity.groupId || memberGroupIds.has(activity.groupId)))
     : acts;
+  const availabilityProfile = userId && enrollment?.role === 'student' && groupVisibleActs.some((activity) => activity.profileField && activity.profileValue)
+    ? await getActivityAvailabilityProfile(userId)
+    : null;
   const visibleActs = enrollment?.role === 'student' && userId
-    ? (await Promise.all(groupVisibleActs.map(async (activity) => ({ activity, available: await isActivityAvailable(activity, userId) })))).filter((entry) => entry.available).map((entry) => entry.activity)
+    ? (await Promise.all(groupVisibleActs.map(async (activity) => ({ activity, available: await isActivityAvailable(activity, userId, new Date(), availabilityProfile) })))).filter((entry) => entry.available).map((entry) => entry.activity)
     : groupVisibleActs;
-  const completions = userId && visibleActs.length > 0
-    ? await db.select({ activityId: activityCompletion.activityId }).from(activityCompletion).where(and(inArray(activityCompletion.activityId, visibleActs.map((act) => act.id)), eq(activityCompletion.userId, userId))).all()
-    : [];
+  const visibleActivityIds = visibleActs.map((act) => act.id);
+  const [completions, submittedAssignments, submittedQuizzes] = userId && visibleActivityIds.length > 0
+    ? await Promise.all([
+      db.select({ activityId: activityCompletion.activityId }).from(activityCompletion).where(and(inArray(activityCompletion.activityId, visibleActivityIds), eq(activityCompletion.userId, userId))).all(),
+      db
+        .select({ activityId: assignments.activityId, completionMode: activities.completionMode })
+        .from(assignments)
+        .innerJoin(activities, eq(activities.id, assignments.activityId))
+        .innerJoin(submissions, and(
+          eq(submissions.assignmentId, assignments.id),
+          eq(submissions.userId, userId),
+          inArray(submissions.status, ["submitted", "graded"])
+        ))
+        .where(inArray(assignments.activityId, visibleActivityIds))
+        .all(),
+      db
+        .select({ activityId: quizzes.activityId, score: quizAttempts.score, passingGrade: quizzes.passingGrade, completionMode: activities.completionMode, completionThreshold: activities.completionThreshold })
+        .from(quizzes)
+        .innerJoin(activities, eq(activities.id, quizzes.activityId))
+        .innerJoin(quizAttempts, and(
+          eq(quizAttempts.quizId, quizzes.id),
+          eq(quizAttempts.userId, userId),
+          eq(quizAttempts.status, "submitted")
+        ))
+        .where(inArray(quizzes.activityId, visibleActivityIds))
+        .all(),
+    ])
+    : [[], [], []];
   const completedIds = new Set(completions.map((completion) => completion.activityId));
-  if (userId && visibleActs.length > 0) {
-    const submittedAssignments = await db
-      .select({ activityId: assignments.activityId, completionMode: activities.completionMode })
-      .from(assignments)
-      .innerJoin(activities, eq(activities.id, assignments.activityId))
-      .innerJoin(submissions, and(
-        eq(submissions.assignmentId, assignments.id),
-        eq(submissions.userId, userId),
-        inArray(submissions.status, ["submitted", "graded"])
-      ))
-      .where(inArray(assignments.activityId, visibleActs.map((act) => act.id)))
-      .all();
-    for (const submission of submittedAssignments) if (["automatic", "submission"].includes(submission.completionMode ?? "automatic")) completedIds.add(submission.activityId);
-
-    const submittedQuizzes = await db
-      .select({ activityId: quizzes.activityId, score: quizAttempts.score, passingGrade: quizzes.passingGrade, completionMode: activities.completionMode, completionThreshold: activities.completionThreshold })
-      .from(quizzes)
-      .innerJoin(activities, eq(activities.id, quizzes.activityId))
-      .innerJoin(quizAttempts, and(
-        eq(quizAttempts.quizId, quizzes.id),
-        eq(quizAttempts.userId, userId),
-        eq(quizAttempts.status, "submitted")
-      ))
-      .where(inArray(quizzes.activityId, visibleActs.map((act) => act.id)))
-      .all();
-    for (const quiz of submittedQuizzes) {
-      if (quiz.activityId && ['automatic', 'passing_score'].includes(quiz.completionMode ?? 'automatic') && isPassingQuizScore(quiz.score, quiz.completionThreshold ?? quiz.passingGrade)) completedIds.add(quiz.activityId);
+  for (const submission of submittedAssignments) {
+    if (["automatic", "submission"].includes(submission.completionMode ?? "automatic")) {
+      completedIds.add(submission.activityId);
+    }
+  }
+  for (const quiz of submittedQuizzes) {
+    if (quiz.activityId && ['automatic', 'passing_score'].includes(quiz.completionMode ?? 'automatic') && isPassingQuizScore(quiz.score, quiz.completionThreshold ?? quiz.passingGrade)) {
+      completedIds.add(quiz.activityId);
     }
   }
   const actsBySection = new Map<string, typeof visibleActs>();
@@ -216,7 +230,7 @@ export async function getCourseWithSections(courseId: string, userId?: string) {
     };
   });
 
-  return { ...course, sections: sectionsWithActivities };
+  return { ...course, sections: sectionsWithActivities, viewerEnrollmentRole: enrollment?.role ?? null };
 }
 
 /** Check if user is enrolled in course */
