@@ -19,6 +19,8 @@ import {
 
 import BottomNav from "@/components/layout/bottom-nav";
 import LocaleSwitch from "@/components/layout/locale-switch";
+import { PendingSubmitButton } from "@/components/shared/pending-submit-button";
+import { FormValidationMessages } from "@/components/shared/form-validation-messages";
 import { requireUser } from "@/server/auth/session";
 import { logoutAction } from "@/features/auth/actions";
 import { getRoleHomeLabel, getRoleNavigation } from "@/features/role-ui";
@@ -57,9 +59,10 @@ export default async function DashboardLayout({
 
   return (
     <div lang={isEnglish ? 'en' : 'vi'} className="min-h-screen overflow-x-hidden bg-[#f8fbf4] text-slate-900">
+      <FormValidationMessages />
       <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-[#72bf44]/20 blur-3xl" />
-        <div className="absolute right-0 top-28 h-96 w-96 rounded-full bg-[#ffd101]/25 blur-3xl" />
+        <div className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-gela-green/20 blur-3xl" />
+        <div className="absolute right-0 top-28 h-96 w-96 rounded-full bg-gela-gold/25 blur-3xl" />
         <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl" />
       </div>
 
@@ -78,7 +81,7 @@ export default async function DashboardLayout({
             </span>
             <span className="hidden border-l border-slate-200 pl-3 sm:block">
               <span className="block text-sm font-black tracking-tight text-slate-900">GELA online</span>
-              <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-[#72bf44]">LMS</span>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-gela-green">LMS</span>
             </span>
           </Link>
 
@@ -92,7 +95,7 @@ export default async function DashboardLayout({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="inline-flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-extrabold text-slate-600 transition hover:bg-[#e8f5e1] hover:text-[#5ea338]"
+                    className="inline-flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-extrabold text-slate-600 transition hover:bg-[#e8f5e1] hover:text-gela-green-dark"
                   >
                     <Icon className="h-4 w-4" />
                     {item.label}
@@ -101,25 +104,26 @@ export default async function DashboardLayout({
               })}
             </nav>
             <LocaleSwitch isEnglish={isEnglish} returnTo={pathname || '/'} />
-            <Link id="dashboard-notifications-link" href="/notifications" className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-[#72bf44]" aria-label={isEnglish ? 'Notifications' : 'Thông báo'}>
+            <Link id="dashboard-notifications-link" href="/notifications" className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-gela-green" aria-label={isEnglish ? 'Notifications' : 'Thông báo'}>
               <Bell className="h-5 w-5" />
             </Link>
             <Link href="/profile" className="flex items-center gap-2 rounded-2xl bg-white py-1.5 pl-1.5 pr-3 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ffd101] text-sm font-black text-slate-900">{initials}</span>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gela-gold text-sm font-black text-slate-900">{initials}</span>
               <span className="hidden lg:block">
                 <span className="block text-sm font-black leading-none text-slate-800">{displayName}</span>
-                <span className="mt-0.5 block text-[10px] font-black uppercase tracking-[0.16em] text-[#72bf44]">{roleLabel}</span>
+                <span className="mt-0.5 block text-[10px] font-black uppercase tracking-[0.16em] text-gela-green">{roleLabel}</span>
               </span>
             </Link>
             <form action={logoutAction}>
-              <button
+              <PendingSubmitButton
+                pendingLabel={isEnglish ? "Signing out..." : "Dang dang xuat..."}
                 type="submit"
                 className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-red-500"
                 aria-label={isEnglish ? 'Log out' : 'Đăng xuất'}
                 title={isEnglish ? 'Log out' : 'Đăng xuất'}
               >
                 <LogOut className="h-5 w-5" />
-              </button>
+              </PendingSubmitButton>
             </form>
           </div>
         </div>

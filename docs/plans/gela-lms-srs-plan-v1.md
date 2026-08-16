@@ -10,6 +10,12 @@
 - Archived courses support restore and separately authorized permanent deletion through `course.delete`, exact-title confirmation, audit, scoped RBAC cleanup, cascade deletion, cache invalidation, and reference-counted private-file cleanup.
 - Database migration/synchronization is deliberately excluded from this change set and must be performed only through a separately approved operational procedure.
 
+### Grade import correction - 2026-08-03
+
+- CSV grade imports now accept assignment activities only and write to the canonical assignment record (`submissions`) with `status: graded`, score, feedback, grader, and grading time.
+- Quiz scores remain derived exclusively from submitted quiz attempts, preserving their configured `highest`, `latest`, or `average` grading rule.
+- The unused `grade_categories`, `grade_items`, and `grades` schema definitions and their write path are removed. Existing database tables are intentionally not dropped by this change; that remains a separately approved operational migration.
+
 ## Context
 User yêu cầu xóa bỏ 2 plan cũ (`gela-lms-rebuild-plan-v2.md`, `gela-lms-production-align-fix-plan-v3.md`) và thay bằng 1 plan mới duy nhất, bám sát `docs/requirement/SRS_He_thong_LMS_GELA_v1.0.docx` (14 module M01-M14, ~90 FR codes tagged P0/P1/P2, 94 business rules). Đây là plan sống — cập nhật realtime khi từng phần được implement — và là nguồn duy nhất được import vào `AGENTS.md`.
 
@@ -95,7 +101,8 @@ Chia thành 5 đợt (mỗi đợt = 1 phiên làm việc Codex riêng, review/v
 - Codex review xác nhận: `submissions` không có `gradeItemId`, `grades` không có unique `(gradeItemId, userId)`, và gradebook display hiện tại (`src/features/gradebook/queries.ts:25,59`) đọc trực tiếp từ `quizAttempts`/`submissions.grade`, không đọc `gradebook.grades`. Vì vậy: **hoãn việc "hợp nhất 2 đường chấm điểm thành 1 nguồn" sang 1 batch riêng sau này** (cần backfill data + rewrite toàn bộ display/query path, rủi ro cao nếu làm vội trong batch này).
 - Việc thực sự làm ở Đợt 3: thêm cờ `released: boolean` (default false) trực tiếp vào nơi hiện đang là nguồn hiển thị thật — tức `submissions` (assignment) và `quizAttempts` (quiz) — thay vì `gradeItems`/`grades` chưa được dùng. Action `releaseGradeAction` set cờ này, ghi audit.
 - **Quyết định rõ trước khi code**: release ở granularity nào — theo từng submission/attempt (mỗi học sinh) hay theo cả activity (cả lớp cùng lúc)? Chọn: **release theo activity/quiz (cả lớp)** — khớp với luồng thực tế "giáo viên chấm xong cả lớp rồi công bố", đơn giản hơn UI/audit. Field `released` đặt ở `activities` hoặc 1 bảng nhỏ mới `activity_grade_release` (activityId, released, releasedAt, releasedBy) — không đụng `gradeItems`/`grades` (đang không được dùng, để dành cho batch hợp nhất sau).
-- Query Student/Parent chỉ trả điểm khi activity đã `released`.
+- Historical behavior: Student/Parent only returned grades after the activity was released.
+- Update 2026-08-04: Student/Parent now see every completed grading result immediately. The activity release control remains available for its audit and notification workflow, but no longer gates grade visibility.
 - Việc hợp nhất `gradebook.grades` thành canonical source: ghi vào mục "Ngoài phạm vi" bên dưới, làm sau khi có nhu cầu thật (vd. cần category-weighted grade thật sự chạy).
 
 ### Đợt 4 — M03 Parent-link CRUD + M12 Notification kích hoạt
@@ -120,6 +127,13 @@ Chia thành 5 đợt (mỗi đợt = 1 phiên làm việc Codex riêng, review/v
 - Mỗi đợt là 1 lần cập nhật lại file plan này (đánh dấu ✅ done ở dòng tương ứng trong bảng gap-analysis) trước khi sang đợt kế — đây là phần "living document" user yêu cầu.
 
 ## Tiến độ (cập nhật realtime)
+
+### Cập nhật nộp 2 ngày — 2026-08-04
+
+- Assignment có UI chấm điểm trực tiếp theo từng bài nộp, cho phép sửa điểm/nhận xét và release điểm theo activity.
+- `npm run check:p0` chạy toàn bộ P0 guard; browser E2E đã xác minh teacher tạo bài văn bản + tệp, student nộp, teacher chấm/release, student xem điểm/nhận xét, không có lỗi console.
+- Rubric, chấm hàng loạt, extension/reopen và submission version history vẫn là `Chờ đối soát` theo quyết định phạm vi deadline, không được xem là hoàn tất.
+
 - [x] Đợt 1 — M04 Academic Structure + login rate-limit
 - [x] Đợt 2 — M11 Attendance
 - [x] Đợt 3 — M10 Grade Release

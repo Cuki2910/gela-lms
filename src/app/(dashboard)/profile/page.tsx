@@ -39,7 +39,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <div className="space-y-4">
             <div>
               <label htmlFor="name" className="mb-2 block text-sm font-bold text-slate-700">{copy.name}</label>
-              <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+              <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-gela-green focus-within:ring-4 focus-within:ring-gela-green/15">
                 <User className="h-5 w-5 text-slate-400" />
                 <input id="name" name="name" type="text" defaultValue={user.name ?? ""} required className="h-full flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none" />
               </div>
@@ -56,7 +56,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
             <div>
               <label htmlFor="phone" className="mb-2 block text-sm font-bold text-slate-700">{copy.phone}</label>
-              <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+              <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-gela-green focus-within:ring-4 focus-within:ring-gela-green/15">
                 <Phone className="h-5 w-5 text-slate-400" />
                 <input id="phone" name="phone" type="tel" defaultValue={user.phone ?? ""} className="h-full flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none" />
               </div>
@@ -71,7 +71,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
           <div>
             <label htmlFor="currentPassword" className="mb-2 block text-sm font-bold text-slate-700">{currentPasswordLabel}</label>
-            <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+            <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-gela-green focus-within:ring-4 focus-within:ring-gela-green/15">
               <LockKeyhole className="h-5 w-5 text-slate-400" />
               <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" className="h-full flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-300" />
             </div>
@@ -79,7 +79,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
           <div>
             <label htmlFor="newPassword" className="mb-2 block text-sm font-bold text-slate-700">{copy.newPassword}</label>
-            <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-[#72bf44] focus-within:ring-4 focus-within:ring-[#72bf44]/15">
+            <div className="group flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-gela-green focus-within:ring-4 focus-within:ring-gela-green/15">
               <LockKeyhole className="h-5 w-5 text-slate-400" />
               <input id="newPassword" name="newPassword" type="password" placeholder={copy.newPasswordHint} minLength={6} className="h-full flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-300" />
             </div>
@@ -98,7 +98,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
         <button
           type="submit"
-          className="flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] px-6 text-sm font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5"
+          className="flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-gela-green to-gela-green-dark px-6 text-sm font-black text-white shadow-xl shadow-gela-green/25 transition hover:-translate-y-0.5"
         >
           <Save className="h-4 w-4" />
           {copy.save}
@@ -112,7 +112,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <form action={enableMfaAction} className="mt-4 space-y-3">
             <p className="text-sm font-semibold text-slate-600">{copy.mfaSetup} <code className="break-all font-black">{mfa.secret}</code></p>
             <input name="otp" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required placeholder={copy.otp} className="h-11 rounded-xl border border-slate-200 px-3" />
-            <button className="rounded-xl bg-[#72bf44] px-4 py-2 text-sm font-black text-white">{copy.enable}</button>
+            <button className="rounded-xl bg-gela-green px-4 py-2 text-sm font-black text-white">{copy.enable}</button>
             {params.mfa === 'invalid' ? <p className="text-sm font-bold text-red-600">{copy.invalid}</p> : null}
           </form>
         ) : <form action={startMfaSetupAction} className="mt-4"><button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-black text-white">Thiết lập MFA</button></form>}

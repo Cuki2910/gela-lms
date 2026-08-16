@@ -57,7 +57,7 @@ export default function VocabularyFlashcards({
           type="button"
           aria-label={copy.previous}
           onClick={() => goTo(index - 1)}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/35 sm:h-12 sm:w-12"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/35 sm:h-12 sm:w-12"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -66,13 +66,13 @@ export default function VocabularyFlashcards({
           type="button"
           aria-pressed={flipped}
           onClick={() => setFlipped((current) => !current)}
-          className="group h-[25rem] w-full max-w-sm rounded-[2rem] outline-none [perspective:1200px] focus-visible:ring-4 focus-visible:ring-[#72bf44]/35 motion-reduce:[perspective:none]"
+          className="group h-[25rem] w-full max-w-sm rounded-[2rem] outline-none [perspective:1200px] focus-visible:ring-4 focus-visible:ring-gela-green/35 motion-reduce:[perspective:none]"
         >
           <span
             className="relative block h-full w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
             style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
           >
-            <span className="absolute inset-0 flex flex-col overflow-hidden rounded-[2rem] border-[10px] border-[#72bf44] bg-white p-5 shadow-xl [backface-visibility:hidden]">
+            <span className="absolute inset-0 flex flex-col overflow-hidden rounded-[2rem] border-[10px] border-gela-green bg-white p-5 shadow-xl [backface-visibility:hidden]">
               {activeCard.imageFileId ? (
                 <>
                   <span className="relative grid flex-1 place-items-center overflow-hidden rounded-[1.25rem] bg-[#e8f5e1]">
@@ -98,8 +98,8 @@ export default function VocabularyFlashcards({
               )}
             </span>
 
-            <span className="absolute inset-0 flex flex-col justify-center rounded-[2rem] border-[10px] border-[#ffd101] bg-white p-8 text-center shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <span className="text-sm font-black uppercase tracking-wider text-[#5ea338]">
+            <span className="absolute inset-0 flex flex-col justify-center rounded-[2rem] border-[10px] border-gela-gold bg-white p-8 text-center shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <span className="text-sm font-black uppercase tracking-wider text-gela-green-dark">
                 {copy.vietnamese}
               </span>
               <span className="mt-3 text-4xl font-black text-slate-900">
@@ -117,7 +117,7 @@ export default function VocabularyFlashcards({
           type="button"
           aria-label={copy.next}
           onClick={() => goTo(index + 1)}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/35 sm:h-12 sm:w-12"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/35 sm:h-12 sm:w-12"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -131,9 +131,9 @@ export default function VocabularyFlashcards({
             aria-label={`${copy.goTo} ${card.english}`}
             aria-current={cardIndex === index ? 'true' : undefined}
             onClick={() => goTo(cardIndex)}
-            className={`h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/35 ${
+            className={`h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/35 ${
               cardIndex === index
-                ? 'w-8 bg-[#72bf44]'
+                ? 'w-8 bg-gela-green'
                 : 'w-2.5 bg-slate-300 hover:bg-slate-400'
             }`}
           />

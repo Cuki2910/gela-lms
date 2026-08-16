@@ -24,6 +24,7 @@ import { invalidateUserLearningCache } from "@/features/learning-cache";
 import { assignmentCreatorSchema } from '@/features/assignments/creator-schema';
 import { lessonCreatorSchema } from '@/features/lessons/creator-schema';
 import { detectFlashcardImage, MAX_FLASHCARD_IMAGE_BYTES } from '@/features/lessons/image-validation';
+import { detectAssignmentMaterialVideo, getAssignmentMaterialVideoType, MAX_ASSIGNMENT_MATERIAL_VIDEO_BYTES } from '@/features/assignments/material-video';
 import { deletePrivateFile, savePrivateFile } from '@/server/storage/local';
 import { z } from 'zod';
 
@@ -122,7 +123,7 @@ export async function createCourseAction(formData: FormData) {
           await transaction.insert(lessonFlashcards).values({ id: generateId(), lessonId, imageFileId: card.imageFileId, english: card.english, vietnamese: card.vietnamese, meaning: card.meaning, sortOrder: card.sortOrder });
         }
       }
-      if (assignment) await transaction.insert(assignments).values({ id: generateId(), activityId, dueDate: shiftDate(assignment.dueDate), cutoffDate: shiftDate(assignment.cutoffDate), maxFileSize: assignment.maxFileSize, allowedFileTypes: assignment.allowedFileTypes, maxGrade: assignment.maxGrade, submissionType: assignment.submissionType, allowResubmit: assignment.allowResubmit });
+      if (assignment) await transaction.insert(assignments).values({ id: generateId(), activityId, dueDate: shiftDate(assignment.dueDate), cutoffDate: shiftDate(assignment.cutoffDate), maxFileSize: assignment.maxFileSize, allowedFileTypes: assignment.allowedFileTypes, maxGrade: assignment.maxGrade, submissionType: assignment.submissionType, allowResubmit: assignment.allowResubmit, materialVideoUrl: assignment.materialVideoUrl });
       if (quiz) {
         const quizId = generateId();
         await transaction.insert(quizzes).values({ id: quizId, activityId, title: quiz.title, description: quiz.description, timeLimit: quiz.timeLimit, dueDate: shiftDate(quiz.dueDate), maxAttempts: quiz.maxAttempts, passingGrade: quiz.passingGrade, visible: false });
@@ -168,6 +169,34 @@ export async function addSectionAction(formData: FormData) {
 
   invalidateUserLearningCache(user.id, [], ["courses"]);
   redirect(`/courses/${courseId}`);
+}
+
+const deleteEmptySectionSchema = z.object({
+  courseId: z.string().trim().min(1).max(64),
+  sectionId: z.string().trim().min(1).max(64),
+});
+
+export async function deleteEmptySectionAction(input: unknown) {
+  const parsed = deleteEmptySectionSchema.safeParse(input);
+  if (!parsed.success) return { success: false as const, error: 'invalid' };
+
+  const actor = await requireUser();
+  await requireCourseRole(actor.id, parsed.data.courseId, ['teacher']);
+  const section = await db.select({ id: courseSections.id }).from(courseSections)
+    .where(and(eq(courseSections.id, parsed.data.sectionId), eq(courseSections.courseId, parsed.data.courseId)))
+    .get();
+  if (!section) return { success: false as const, error: 'not_found' };
+
+  const [activity, resource] = await Promise.all([
+    db.select({ id: activities.id }).from(activities).where(eq(activities.sectionId, section.id)).get(),
+    db.select({ id: courseResources.id }).from(courseResources).where(eq(courseResources.sectionId, section.id)).get(),
+  ]);
+  if (activity || resource) return { success: false as const, error: 'not_empty' };
+
+  await db.delete(courseSections).where(eq(courseSections.id, section.id));
+  await logAudit(actor.id, 'course.section_deleted', 'course_section', section.id, { courseId: parsed.data.courseId });
+  invalidateUserLearningCache(actor.id, ['courses'], ['courses']);
+  return { success: true as const };
 }
 
 export async function setSectionVisibilityAction(formData: FormData) {
@@ -276,7 +305,7 @@ export async function copySectionAction(formData: FormData) {
           await transaction.insert(lessonFlashcards).values({ id: generateId(), lessonId, imageFileId: card.imageFileId, english: card.english, vietnamese: card.vietnamese, meaning: card.meaning, sortOrder: card.sortOrder });
         }
       }
-      if (assignment) await transaction.insert(assignments).values({ id: generateId(), activityId, dueDate: shiftDate(assignment.dueDate), cutoffDate: shiftDate(assignment.cutoffDate), maxFileSize: assignment.maxFileSize, allowedFileTypes: assignment.allowedFileTypes, maxGrade: assignment.maxGrade, submissionType: assignment.submissionType, allowResubmit: assignment.allowResubmit });
+      if (assignment) await transaction.insert(assignments).values({ id: generateId(), activityId, dueDate: shiftDate(assignment.dueDate), cutoffDate: shiftDate(assignment.cutoffDate), maxFileSize: assignment.maxFileSize, allowedFileTypes: assignment.allowedFileTypes, maxGrade: assignment.maxGrade, submissionType: assignment.submissionType, allowResubmit: assignment.allowResubmit, materialVideoUrl: assignment.materialVideoUrl });
       if (quiz) {
         const quizId = generateId();
         await transaction.insert(quizzes).values({ id: quizId, activityId, title: quiz.title, description: quiz.description, timeLimit: quiz.timeLimit, dueDate: shiftDate(quiz.dueDate), maxAttempts: quiz.maxAttempts, passingGrade: quiz.passingGrade, visible: false });
@@ -297,7 +326,18 @@ export async function copySectionAction(formData: FormData) {
 
 export async function createAssignmentAction(input: unknown) {
   const user = await requireUser();
-  const parsed = assignmentCreatorSchema.safeParse(input);
+  let candidate = input;
+  let formData: FormData | null = null;
+  if (input instanceof FormData) {
+    formData = input;
+    try {
+      candidate = JSON.parse(String(input.get('payload') ?? ''));
+    } catch {
+      return { success: false as const, error: 'validation' };
+    }
+  }
+
+  const parsed = assignmentCreatorSchema.safeParse(candidate);
   if (!parsed.success) return { success: false as const, error: 'validation', issues: parsed.error.flatten().fieldErrors };
   const value = parsed.data;
   const sectionCourseId = await getCourseIdForSection(value.sectionId);
@@ -305,24 +345,111 @@ export async function createAssignmentAction(input: unknown) {
   await requireCourseRole(user.id, value.courseId, ['teacher']);
   if (value.groupId && !await db.select({ id: courseGroups.id }).from(courseGroups).where(and(eq(courseGroups.id, value.groupId), eq(courseGroups.courseId, value.courseId))).get()) return { success: false as const, error: 'group' };
 
+  const materialEntry = formData?.get('materialVideo');
+  const materialFile = materialEntry instanceof File && materialEntry.size > 0 ? materialEntry : null;
+  if ((materialEntry instanceof File && materialEntry.name && !materialFile) || (materialFile && value.materialVideoUrl)) {
+    return { success: false as const, error: 'material' };
+  }
+  const materialMimeType = materialFile ? getAssignmentMaterialVideoType(materialFile) : null;
+  if (materialFile && (
+    !materialMimeType
+    || materialFile.size > MAX_ASSIGNMENT_MATERIAL_VIDEO_BYTES
+    || detectAssignmentMaterialVideo(new Uint8Array(await materialFile.slice(0, 16).arrayBuffer())) !== materialMimeType
+  )) {
+    return { success: false as const, error: 'material' };
+  }
+
   const policy = {
     recording: { submissionType: 'file', allowedFileTypes: 'mp3,m4a,wav,webm', maxFileSize: 20 * 1024 * 1024 },
     written: { submissionType: 'text', allowedFileTypes: '*', maxFileSize: 20 * 1024 * 1024 },
     upload: { submissionType: 'file', allowedFileTypes: 'pdf,doc,docx,png,jpg,jpeg', maxFileSize: 20 * 1024 * 1024 },
+    combined: { submissionType: 'both', allowedFileTypes: 'pdf,doc,docx,png,jpg,jpeg', maxFileSize: 20 * 1024 * 1024 },
   }[value.intent];
   const existing = await db.select({ sortOrder: activities.sortOrder }).from(activities).where(eq(activities.sectionId, value.sectionId)).orderBy(desc(activities.sortOrder)).get();
   const activityId = generateId();
   const assignmentId = generateId();
   const dueDate = value.dueDate ? parseDateTimeLocal(value.dueDate, user.timezone) : null;
   if (value.dueDate && !dueDate) return { success: false as const, error: 'date' };
+  const materialId = materialFile ? generateId() : null;
+  const materialExtension = materialFile?.name.split('.').pop()?.toLowerCase();
+  const materialStorageKey = materialId && materialExtension ? `assignment-material-${materialId}.${materialExtension}` : null;
 
-  await db.transaction(async (transaction) => {
-    await transaction.insert(activities).values({ id: activityId, sectionId: value.sectionId, groupId: value.groupId || null, type: 'assignment', title: value.title, description: value.description, sortOrder: (existing?.sortOrder ?? -1) + 1, visible: value.publishNow, completionMode: 'submission' });
-    await transaction.insert(assignments).values({ id: assignmentId, activityId, dueDate, cutoffDate: null, maxFileSize: policy.maxFileSize, allowedFileTypes: policy.allowedFileTypes, maxGrade: value.isGraded ? value.maxGrade : 0, submissionType: policy.submissionType, allowResubmit: value.allowResubmit });
-  });
+  try {
+    if (materialFile && materialStorageKey) await savePrivateFile(materialStorageKey, materialFile);
+    await db.transaction(async (transaction) => {
+      if (materialFile && materialId && materialStorageKey && materialMimeType) {
+        await transaction.insert(files).values({ id: materialId, uploadedBy: user.id, originalName: materialFile.name, storageKey: materialStorageKey, fileSize: materialFile.size, mimeType: materialMimeType });
+      }
+      await transaction.insert(activities).values({ id: activityId, sectionId: value.sectionId, groupId: value.groupId || null, type: 'assignment', title: value.title, description: value.description, sortOrder: (existing?.sortOrder ?? -1) + 1, visible: value.publishNow, completionMode: 'submission' });
+      await transaction.insert(assignments).values({ id: assignmentId, activityId, dueDate, cutoffDate: null, maxFileSize: policy.maxFileSize, allowedFileTypes: policy.allowedFileTypes, maxGrade: value.isGraded ? value.maxGrade : 0, submissionType: policy.submissionType, allowResubmit: value.allowResubmit, materialVideoUrl: value.materialVideoUrl || null, materialFileId: materialId });
+    });
+  } catch {
+    if (materialStorageKey) await deletePrivateFile(materialStorageKey).catch(() => undefined);
+    return { success: false as const, error: 'storage' };
+  }
   await logAudit(user.id, 'assignment.created', 'assignment', assignmentId, { courseId: value.courseId, sectionId: value.sectionId, activityId, visible: value.publishNow, intent: value.intent });
   invalidateUserLearningCache(user.id, ['courses', 'calendar'], ['courses']);
   return { success: true as const, assignmentId, activityId, href: `/assignments/${assignmentId}` };
+}
+
+const deleteActivitySchema = z.object({ activityId: z.string().trim().min(1).max(64) });
+
+export async function deleteActivityAction(input: unknown) {
+  const parsed = deleteActivitySchema.safeParse(input);
+  if (!parsed.success) return { success: false as const, error: 'invalid' };
+
+  const user = await requireUser();
+  const activity = await db
+    .select({ id: activities.id, type: activities.type, courseId: courseSections.courseId })
+    .from(activities)
+    .innerJoin(courseSections, eq(courseSections.id, activities.sectionId))
+    .where(eq(activities.id, parsed.data.activityId))
+    .get();
+  if (!activity) return { success: false as const, error: 'not_found' };
+
+  await requireCourseRole(user.id, activity.courseId, ['teacher']);
+  const [flashcardFiles, submissionFilesForActivity, materialFiles] = await Promise.all([
+    db.select({ id: files.id, storageKey: files.storageKey })
+      .from(files)
+      .innerJoin(lessonFlashcards, eq(lessonFlashcards.imageFileId, files.id))
+      .innerJoin(lessons, eq(lessons.id, lessonFlashcards.lessonId))
+      .where(eq(lessons.activityId, activity.id))
+      .all(),
+    db.select({ id: files.id, storageKey: files.storageKey })
+      .from(files)
+      .innerJoin(submissionFiles, eq(submissionFiles.fileId, files.id))
+      .innerJoin(submissions, eq(submissions.id, submissionFiles.submissionId))
+      .innerJoin(assignments, eq(assignments.id, submissions.assignmentId))
+      .where(eq(assignments.activityId, activity.id))
+      .all(),
+    db.select({ id: files.id, storageKey: files.storageKey })
+      .from(files)
+      .innerJoin(assignments, eq(assignments.materialFileId, files.id))
+      .where(eq(assignments.activityId, activity.id))
+      .all(),
+  ]);
+  const candidateFiles = [...new Map([...flashcardFiles, ...submissionFilesForActivity, ...materialFiles].map((file) => [file.id, file])).values()];
+
+  const orphanedStorageKeys = await db.transaction(async (transaction) => {
+    await transaction.delete(activities).where(eq(activities.id, activity.id));
+    const candidateIds = candidateFiles.map((file) => file.id);
+    const [remainingSubmissionRefs, remainingFlashcardRefs, remainingMaterialRefs] = candidateIds.length
+      ? await Promise.all([
+        transaction.select({ fileId: submissionFiles.fileId }).from(submissionFiles).where(inArray(submissionFiles.fileId, candidateIds)).all(),
+        transaction.select({ fileId: lessonFlashcards.imageFileId }).from(lessonFlashcards).where(inArray(lessonFlashcards.imageFileId, candidateIds)).all(),
+        transaction.select({ fileId: assignments.materialFileId }).from(assignments).where(inArray(assignments.materialFileId, candidateIds)).all(),
+      ])
+      : [[], [], []];
+    const referencedIds = new Set([...remainingSubmissionRefs, ...remainingFlashcardRefs, ...remainingMaterialRefs].map((reference) => reference.fileId).filter(Boolean));
+    const orphanedFiles = candidateFiles.filter((file) => !referencedIds.has(file.id));
+    if (orphanedFiles.length) await transaction.delete(files).where(inArray(files.id, orphanedFiles.map((file) => file.id)));
+    return orphanedFiles.map((file) => file.storageKey);
+  });
+
+  await Promise.allSettled(orphanedStorageKeys.map((storageKey) => deletePrivateFile(storageKey)));
+  await logAudit(user.id, 'activity.deleted', 'activity', activity.id, { courseId: activity.courseId, type: activity.type });
+  invalidateUserLearningCache(user.id, ['courses', 'grades'], ['courses', 'grades']);
+  return { success: true as const, courseId: activity.courseId };
 }
 
 export async function createLessonAction(input: unknown) {
@@ -623,6 +750,43 @@ export async function manageEnrollmentAction(formData: FormData) {
   redirect(`/courses/${courseId}`);
 }
 
+const addStudentToCourseSchema = z.object({
+  courseId: z.string().trim().min(1).max(64),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+});
+
+export async function addStudentToCourseAction(formData: FormData) {
+  const actor = await requireUser();
+  const parsed = addStudentToCourseSchema.safeParse({
+    courseId: formData.get('courseId'),
+    email: formData.get('email'),
+  });
+  if (!parsed.success) return redirectWithActionError(actor.id, `/courses/${String(formData.get('courseId') ?? '')}`, 'validation', 'course.student_add_failed');
+
+  await requireCourseRole(actor.id, parsed.data.courseId, ['teacher']);
+  const student = await db.select({ id: users.id, roleId: users.roleId }).from(users).where(eq(users.email, parsed.data.email)).get();
+  if (!student || student.roleId !== 'student') {
+    return redirectWithActionError(actor.id, `/courses/${parsed.data.courseId}`, 'student', 'course.student_add_failed');
+  }
+
+  const existing = await db.select({ id: enrollments.id }).from(enrollments)
+    .where(and(eq(enrollments.userId, student.id), eq(enrollments.courseId, parsed.data.courseId)))
+    .orderBy(desc(enrollments.enrolledAt))
+    .get();
+  let enrollmentId: string;
+  if (existing) {
+    enrollmentId = existing.id;
+    await db.update(enrollments).set({ role: 'student', status: 'active', effectiveFrom: null, effectiveUntil: null, endedAt: null }).where(eq(enrollments.id, existing.id));
+  } else {
+    enrollmentId = generateId();
+    await db.insert(enrollments).values({ id: enrollmentId, userId: student.id, courseId: parsed.data.courseId, role: 'student', status: 'active', source: 'manual' });
+  }
+
+  await logAudit(actor.id, 'enrollment.student_added', 'enrollment', enrollmentId, { courseId: parsed.data.courseId, userId: student.id });
+  invalidateUserLearningCache(student.id, ['courses', 'calendar'], ['courses']);
+  redirect(`/courses/${parsed.data.courseId}`);
+}
+
 export async function setCourseStatusAction(formData: FormData) {
   const actor = await requireUser();
   const courseId = String(formData.get('courseId') ?? '').trim();
@@ -678,7 +842,7 @@ export async function deleteArchivedCourseAction(formData: FormData) {
     return redirectWithActionError(actor.id, '/courses', 'confirmation', 'course.delete_failed');
   }
 
-  const [sectionRows, enrollmentRows, submissionFileRows, flashcardFileRows] = await Promise.all([
+  const [sectionRows, enrollmentRows, submissionFileRows, flashcardFileRows, materialFileRows] = await Promise.all([
     db.select({ id: courseSections.id }).from(courseSections).where(eq(courseSections.courseId, course.id)).all(),
     db.select({ id: enrollments.id }).from(enrollments).where(eq(enrollments.courseId, course.id)).all(),
     db.select({ id: files.id, storageKey: files.storageKey }).from(files)
@@ -694,8 +858,13 @@ export async function deleteArchivedCourseAction(formData: FormData) {
       .innerJoin(activities, eq(activities.id, lessons.activityId))
       .innerJoin(courseSections, eq(courseSections.id, activities.sectionId))
       .where(eq(courseSections.courseId, course.id)).all(),
+    db.select({ id: files.id, storageKey: files.storageKey }).from(files)
+      .innerJoin(assignments, eq(assignments.materialFileId, files.id))
+      .innerJoin(activities, eq(activities.id, assignments.activityId))
+      .innerJoin(courseSections, eq(courseSections.id, activities.sectionId))
+      .where(eq(courseSections.courseId, course.id)).all(),
   ]);
-  const candidateFiles = [...new Map([...submissionFileRows, ...flashcardFileRows].map((file) => [file.id, file])).values()];
+  const candidateFiles = [...new Map([...submissionFileRows, ...flashcardFileRows, ...materialFileRows].map((file) => [file.id, file])).values()];
 
   const orphanedStorageKeys = await db.transaction(async (transaction) => {
     await transaction.delete(roleCapabilities).where(and(eq(roleCapabilities.scopeType, 'course'), eq(roleCapabilities.scopeId, course.id)));
@@ -706,10 +875,13 @@ export async function deleteArchivedCourseAction(formData: FormData) {
     const remainingSubmissionRefs = candidateIds.length
       ? await transaction.select({ fileId: submissionFiles.fileId }).from(submissionFiles).where(inArray(submissionFiles.fileId, candidateIds)).all()
       : [];
-    const remainingFlashcardRefs = candidateIds.length
-      ? await transaction.select({ fileId: lessonFlashcards.imageFileId }).from(lessonFlashcards).where(inArray(lessonFlashcards.imageFileId, candidateIds)).all()
-      : [];
-    const referencedIds = new Set([...remainingSubmissionRefs, ...remainingFlashcardRefs].map((row) => row.fileId).filter(Boolean));
+    const [remainingFlashcardRefs, remainingMaterialRefs] = candidateIds.length
+      ? await Promise.all([
+        transaction.select({ fileId: lessonFlashcards.imageFileId }).from(lessonFlashcards).where(inArray(lessonFlashcards.imageFileId, candidateIds)).all(),
+        transaction.select({ fileId: assignments.materialFileId }).from(assignments).where(inArray(assignments.materialFileId, candidateIds)).all(),
+      ])
+      : [[], []];
+    const referencedIds = new Set([...remainingSubmissionRefs, ...remainingFlashcardRefs, ...remainingMaterialRefs].map((row) => row.fileId).filter(Boolean));
     const orphanedFiles = candidateFiles.filter((file) => !referencedIds.has(file.id));
     if (orphanedFiles.length) await transaction.delete(files).where(inArray(files.id, orphanedFiles.map((file) => file.id)));
 

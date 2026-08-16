@@ -24,6 +24,7 @@ type Props = {
   groups: { id: string; name: string }[];
   locale: string;
   embedded?: boolean;
+  compact?: boolean;
   onCreated?: () => void;
 };
 
@@ -35,7 +36,7 @@ type DraftCard = {
   file?: File;
 };
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#72bf44] focus:ring-4 focus:ring-[#72bf44]/15';
+const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-gela-green focus:ring-4 focus:ring-gela-green/15';
 
 function createDraftCard(): DraftCard {
   return {
@@ -53,6 +54,7 @@ export function LessonCreator({
   groups,
   locale,
   embedded = false,
+  compact = false,
   onCreated,
 }: Props) {
   const isEnglish = locale.startsWith('en');
@@ -259,7 +261,7 @@ export function LessonCreator({
     <div className="space-y-6 rounded-[2rem] bg-white p-5 shadow-sm sm:p-6">
       <div>
         <h2 className="text-2xl font-black text-slate-900">{copy.title}</h2>
-        <p className="mt-1 text-sm font-bold text-[#5ea338]">{sectionTitle}</p>
+        <p className="mt-1 text-sm font-bold text-gela-green-dark">{sectionTitle}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -386,7 +388,7 @@ export function LessonCreator({
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(event) => setCardFile(card.id, event.target.files?.[0])}
-                    className="block w-full text-sm font-semibold text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-[#e8f5e1] file:px-3 file:py-2 file:font-black file:text-[#5ea338]"
+                    className="block w-full text-sm font-semibold text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-[#e8f5e1] file:px-3 file:py-2 file:font-black file:text-gela-green-dark"
                   />
                 </label>
                 <div className="flex gap-2">
@@ -412,7 +414,7 @@ export function LessonCreator({
             type="button"
             disabled={cards.length >= 50}
             onClick={() => setCards((current) => [...current, createDraftCard()])}
-            className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#72bf44] px-4 py-2.5 font-black text-[#5ea338] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-dashed border-gela-green px-4 py-2.5 font-black text-gela-green-dark disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             {copy.addCard}
@@ -425,7 +427,7 @@ export function LessonCreator({
           type="checkbox"
           checked={publishNow}
           onChange={(event) => setPublishNow(event.target.checked)}
-          className="h-5 w-5 accent-[#72bf44]"
+          className="h-5 w-5 accent-gela-green"
         />
         {copy.publish}
       </label>
@@ -438,7 +440,7 @@ export function LessonCreator({
         type="button"
         disabled={pending}
         onClick={submit}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#72bf44] px-5 py-3 font-black text-white shadow-lg transition hover:bg-[#63ad39] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/30"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gela-green px-5 py-3 font-black text-white shadow-lg transition hover:bg-[#63ad39] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/30"
       >
         <Check className="h-5 w-5" />
         {pending ? copy.creating : copy.create}
@@ -453,13 +455,13 @@ export function LessonCreator({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-3 w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-left transition hover:border-[#72bf44] hover:bg-[#e8f5e1]/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/20"
+        className={compact ? "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-black text-slate-600 transition hover:border-gela-green hover:bg-[#e8f5e1]/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/20" : "mt-3 w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-left transition hover:border-gela-green hover:bg-[#e8f5e1]/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/20"}
       >
-        <span className="flex items-center gap-2 text-sm font-black text-slate-600">
+        <span className={`flex items-center gap-2 ${compact ? "" : "text-sm"} font-black text-slate-600`}>
           <Plus className="h-4 w-4" />
-          {copy.trigger}
+          {compact ? (isEnglish ? 'Add lesson' : 'Thêm bài học') : copy.trigger}
         </span>
-        <span className="mt-1 block pl-6 text-xs font-semibold text-slate-400">{sectionTitle}</span>
+        {!compact ? <span className="mt-1 block pl-6 text-xs font-semibold text-slate-400">{sectionTitle}</span> : null}
       </button>
 
       {open ? (
@@ -494,9 +496,9 @@ function TypeButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/20 ${active ? 'border-[#72bf44] bg-[#e8f5e1]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+      className={`rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/20 ${active ? 'border-gela-green bg-[#e8f5e1]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
     >
-      <Icon className="h-6 w-6 text-[#5ea338]" />
+      <Icon className="h-6 w-6 text-gela-green-dark" />
       <strong className="mt-3 block text-sm font-black text-slate-900">{title}</strong>
       <span className="mt-1 block text-xs font-semibold leading-5 text-slate-500">{description}</span>
     </button>
@@ -521,7 +523,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-[#72bf44] hover:text-[#5ea338] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/20"
+      className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-gela-green hover:text-gela-green-dark disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/20"
     >
       {children}
     </button>
@@ -540,7 +542,7 @@ function FlashcardDraftPreview({
   return (
     <div className="mt-5 border-t border-slate-200 pt-4">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-xs font-black uppercase tracking-[0.16em] text-[#5ea338]">
+        <span className="text-xs font-black uppercase tracking-[0.16em] text-gela-green-dark">
           {copy.preview}
         </span>
         <span className="text-xs font-bold text-slate-400">
@@ -552,13 +554,13 @@ function FlashcardDraftPreview({
         aria-label={copy.flip}
         aria-pressed={flipped}
         onClick={() => setFlipped((current) => !current)}
-        className="group h-80 w-full rounded-[1.75rem] outline-none [perspective:1200px] focus-visible:ring-4 focus-visible:ring-[#72bf44]/30 motion-reduce:[perspective:none]"
+        className="group h-80 w-full rounded-[1.75rem] outline-none [perspective:1200px] focus-visible:ring-4 focus-visible:ring-gela-green/30 motion-reduce:[perspective:none]"
       >
         <span
           className="relative block h-full w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
           style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
         >
-          <span className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.75rem] border-[8px] border-[#72bf44] bg-white p-4 shadow-lg [backface-visibility:hidden]">
+          <span className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.75rem] border-[8px] border-gela-green bg-white p-4 shadow-lg [backface-visibility:hidden]">
             {card.file ? (
               <>
                 <span className="relative grid flex-1 place-items-center overflow-hidden rounded-2xl bg-[#e8f5e1]">
@@ -581,8 +583,8 @@ function FlashcardDraftPreview({
             )}
           </span>
 
-          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-[1.75rem] border-[8px] border-[#ffd101] bg-white p-6 text-center shadow-lg [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <span className="text-xs font-black uppercase tracking-[0.16em] text-[#5ea338]">
+          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-[1.75rem] border-[8px] border-gela-gold bg-white p-6 text-center shadow-lg [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <span className="text-xs font-black uppercase tracking-[0.16em] text-gela-green-dark">
               {copy.vietnamese}
             </span>
             <strong className="mt-3 text-3xl font-black text-slate-900">

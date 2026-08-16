@@ -41,10 +41,19 @@ next-env.d.ts
 # Local settings (not project config)
 .claude/settings.local.json
 
-# User-specific skills (not part of the template)
-.claude/skills/customize/
-.claude/skills/release/
+# Local Claude/runtime state
+.claude/**
+.playwright-cli/
+artifacts/
+.gela-storage/
 
 # Local temp files
 temp/
+.tmp-*
+.fix-*
+.scan-*
+.find-*
+.mojibake_*
+*.utf8-backup-*
+ui-audit-*.png
 .env*

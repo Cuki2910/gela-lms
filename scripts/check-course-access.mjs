@@ -15,6 +15,6 @@ assert.match(actions, /groupIdsBySource/);
 assert.match(availability, /availableFrom/);
 assert.match(availability, /profileField/);
 assert.match(availability, /prerequisiteActivityId/);
-assert.match(queries, /isActivityAvailable\(activity, userId\)/);
+assert.match(queries, /isActivityAvailable\(activity, userId, new Date\(\), availabilityProfile\)/);
 
 console.log('course access checks passed');

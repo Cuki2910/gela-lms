@@ -31,13 +31,17 @@ const teacherNav: RoleNavItem[] = [
 ];
 
 const adminNav: RoleNavItem[] = [
-  { href: '/admin/units', label: 'Academic units', icon: 'links' },
-  { href: '/admin/homerooms', label: 'Homerooms', icon: 'users' },
+  { href: '/admin/units', label: 'Đơn vị học vụ', icon: 'links' },
+  { href: '/admin/homerooms', label: 'Lớp chủ nhiệm', icon: 'users' },
   { href: '/', label: 'Tổng quan', icon: 'home', exact: true },
   { href: '/admin/users', label: 'Người dùng', icon: 'users' },
   { href: '/courses', label: 'Khóa học', icon: 'courses' },
   { href: '/admin/reports', label: 'Báo cáo', icon: 'grades' },
   { href: '/admin/audit', label: 'Nhật ký', icon: 'audit' },
+  { href: '/admin/imports', label: 'Import chính', icon: 'links' },
+  { href: '/admin/timetable', label: 'Thời khóa biểu', icon: 'calendar' },
+  { href: '/admin/migrations', label: 'Di trú dữ liệu', icon: 'links' },
+  { href: '/admin/cohorts', label: 'Nhóm học', icon: 'users' },
 ];
 
 const englishLabels: Record<string, string> = {
@@ -52,6 +56,10 @@ const englishLabels: Record<string, string> = {
   '/admin/users': 'Users',
   '/admin/reports': 'Reports',
   '/admin/audit': 'Audit log',
+  '/admin/imports': 'Core imports',
+  '/admin/timetable': 'Timetable',
+  '/admin/migrations': 'Migration',
+  '/admin/cohorts': 'Cohorts',
 };
 
 export function getRoleNavigation(roleId: string | null | undefined, locale = 'vi-VN'): RoleNavItem[] {

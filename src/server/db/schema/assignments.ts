@@ -13,6 +13,8 @@ export const assignments = sqliteTable("assignments", {
   maxGrade: real("max_grade").default(100.0),
   submissionType: text("submission_type").notNull().default("file"), // 'file' | 'text' | 'both'
   allowResubmit: integer("allow_resubmit", { mode: "boolean" }).default(false),
+  materialVideoUrl: text("material_video_url"),
+  materialFileId: text("material_file_id").references(() => files.id, { onDelete: "set null" }),
 });
 
 export const submissions = sqliteTable("submissions", {

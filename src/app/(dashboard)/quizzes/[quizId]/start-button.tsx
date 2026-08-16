@@ -1,40 +1,21 @@
-"use client";
-
-import React, { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { startQuizAttempt } from "@/features/quizzes/actions";
+import { startQuizAttemptFormAction } from "@/features/quizzes/actions";
 
 type StartQuizButtonProps = {
   quizId: string;
   label: string;
   pendingLabel: string;
-  errorMessage: string;
 };
 
-export default function StartQuizButton({ quizId, label, pendingLabel, errorMessage }: StartQuizButtonProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  const handleStart = () => {
-    startTransition(async () => {
-      const res = await startQuizAttempt(quizId);
-      if (res.success && res.attemptId) {
-        router.push(`/quizzes/${quizId}/attempt`);
-      } else {
-        alert(res.error || errorMessage);
-      }
-    });
-  };
-
+export default function StartQuizButton({ quizId, label, pendingLabel }: StartQuizButtonProps) {
   return (
-    <div className="pt-2">
+    <form action={startQuizAttemptFormAction.bind(null, quizId)} className="pt-2">
       <button
-        onClick={handleStart}
-        disabled={isPending}
-        className="w-full h-14 bg-[#72bf44] hover:bg-[#5ea338] text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        type="submit"
+        className="w-full h-14 bg-gela-green hover:bg-gela-green-dark text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
       >
-        {isPending ? pendingLabel : label}
+        {label}
       </button>
-    </div>
+      <noscript><p className="mt-2 text-center text-xs font-semibold text-slate-500">{pendingLabel}</p></noscript>
+    </form>
   );
 }

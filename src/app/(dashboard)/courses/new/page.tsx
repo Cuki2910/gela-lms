@@ -34,7 +34,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
           <ArrowLeft className="h-5 w-5 text-slate-600" />
         </Link>
         <div>
-          <span className="text-xs font-black uppercase tracking-wider text-[#72bf44]">{copy.eyebrow}</span>
+          <span className="text-xs font-black uppercase tracking-wider text-gela-green">{copy.eyebrow}</span>
           <h1 className="mt-1 text-3xl font-black text-slate-900">{copy.title}</h1>
         </div>
       </div>
@@ -54,16 +54,16 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
                 type="text"
                 required
                 placeholder={copy.courseTitleHint}
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15"
               />
             </div>
             <div>
               <label htmlFor="code" className="mb-2 block text-sm font-bold text-slate-700">{codeLabel}</label>
-              <input id="code" name="code" type="text" required pattern="[A-Za-z0-9-]{3,32}" placeholder="GELA-ENG-02" className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold uppercase outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15" />
+              <input id="code" name="code" type="text" required pattern="[A-Za-z0-9-]{3,32}" placeholder="GELA-ENG-02" className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold uppercase outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="startDate" className="mb-2 block text-sm font-bold text-slate-700">{startLabel}</label><input id="startDate" name="startDate" type="datetime-local" required className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15" /></div>
-              <div><label htmlFor="endDate" className="mb-2 block text-sm font-bold text-slate-700">{endLabel}</label><input id="endDate" name="endDate" type="datetime-local" required className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15" /></div>
+              <div><label htmlFor="startDate" className="mb-2 block text-sm font-bold text-slate-700">{startLabel}</label><input id="startDate" name="startDate" type="datetime-local" required className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15" /></div>
+              <div><label htmlFor="endDate" className="mb-2 block text-sm font-bold text-slate-700">{endLabel}</label><input id="endDate" name="endDate" type="datetime-local" required className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15" /></div>
             </div>
             <div>
               <label htmlFor="description" className="mb-2 block text-sm font-bold text-slate-700">
@@ -74,7 +74,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
                 name="description"
                 rows={4}
                 placeholder={copy.descriptionHint}
-                className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
+                className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15"
               />
             </div>
           </div>
@@ -89,7 +89,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
               <select
                 id="templateCourseId"
                 name="templateCourseId"
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15"
               >
                 <option value="">{copy.empty}</option>
                 {templates.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
@@ -106,7 +106,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
                 min={-3650}
                 max={3650}
                 defaultValue={0}
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/15"
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-gela-green focus:ring-2 focus:ring-gela-green/15"
               />
               <p className="mt-2 text-xs font-medium text-slate-500">{copy.shiftHint}</p>
             </div>
@@ -115,7 +115,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
 
         <button
           type="submit"
-          className="flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#72bf44] to-[#5ea338] px-6 text-sm font-black text-white shadow-xl shadow-[#72bf44]/25 transition hover:-translate-y-0.5"
+          className="flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-gela-green to-gela-green-dark px-6 text-sm font-black text-white shadow-xl shadow-gela-green/25 transition hover:-translate-y-0.5"
         >
           <BookOpen className="h-4 w-4" />
           {copy.submit}

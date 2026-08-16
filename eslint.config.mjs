@@ -13,6 +13,12 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "scripts/**",
+    // Local agent worktrees and diagnostics are not application source.
+    ".claude/**",
+    ".playwright-cli/**",
+    "artifacts/**",
+    ".*.mjs",
+    ".tmp-*",
   ]),
 ]);
 

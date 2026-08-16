@@ -1,4 +1,4 @@
-import { and, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, or } from 'drizzle-orm';
 
 import type {
   AssignmentManagerCourse,
@@ -14,6 +14,8 @@ import {
   enrollments,
 } from '@/server/db/schema/courses';
 import { activities, lessons } from '@/server/db/schema/lessons';
+import { files } from '@/server/db/schema/files';
+import { users } from '@/server/db/schema/users';
 
 export async function getAssignmentManagerData(userId: string) {
   const courseRows = await db
@@ -166,9 +168,14 @@ export async function getAssignmentDetails(assignmentId: string) {
   }
   if (!assignment) return null;
 
-  const activity = await db.query.activities.findFirst({
-    where: eq(activities.id, assignment.activityId),
-  });
+  const [activity, materialFile] = await Promise.all([
+    db.query.activities.findFirst({
+      where: eq(activities.id, assignment.activityId),
+    }),
+    assignment.materialFileId
+      ? db.query.files.findFirst({ where: eq(files.id, assignment.materialFileId) })
+      : Promise.resolve(null),
+  ]);
 
   const section = activity
     ? await db.query.courseSections.findFirst({
@@ -180,6 +187,9 @@ export async function getAssignmentDetails(assignmentId: string) {
     ...assignment,
     activity,
     courseId: section?.courseId ?? null,
+    materialFile: materialFile
+      ? { id: materialFile.id, originalName: materialFile.originalName }
+      : null,
   };
 }
 
@@ -206,4 +216,49 @@ export async function getStudentSubmission(assignmentId: string, userId: string)
     ...submission,
     files: attachedFiles,
   };
+}
+
+export async function getAssignmentSubmissionsForGrading(assignmentId: string) {
+  const rows = await db
+    .select({
+      submissionId: submissions.id,
+      userId: submissions.userId,
+      studentName: users.name,
+      studentEmail: users.email,
+      textResponse: submissions.textResponse,
+      status: submissions.status,
+      submittedAt: submissions.submittedAt,
+      grade: submissions.grade,
+      feedback: submissions.feedback,
+    })
+    .from(submissions)
+    .innerJoin(users, eq(submissions.userId, users.id))
+    .where(and(
+      eq(submissions.assignmentId, assignmentId),
+      or(eq(submissions.status, 'submitted'), eq(submissions.status, 'graded')),
+    ))
+    .orderBy(asc(submissions.submittedAt))
+    .all();
+
+  const submissionIds = rows.map((row) => row.submissionId);
+  const fileLinks = submissionIds.length
+    ? await db
+      .select({ submissionId: submissionFiles.submissionId, id: files.id, originalName: files.originalName, fileSize: files.fileSize })
+      .from(submissionFiles)
+      .innerJoin(files, eq(submissionFiles.fileId, files.id))
+      .where(inArray(submissionFiles.submissionId, submissionIds))
+      .all()
+    : [];
+
+  const filesBySubmission = new Map<string, typeof fileLinks>();
+  for (const file of fileLinks) {
+    const list = filesBySubmission.get(file.submissionId) ?? [];
+    list.push(file);
+    filesBySubmission.set(file.submissionId, list);
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    files: (filesBySubmission.get(row.submissionId) ?? []).map(({ id, originalName, fileSize }) => ({ id, originalName, fileSize })),
+  }));
 }

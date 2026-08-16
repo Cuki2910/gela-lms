@@ -27,14 +27,15 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run check:encoding && npm run lint && npm run typecheck && npm run build",
+    "check": "npm run check:encoding && npm run check:p0 && npm run lint && npm run typecheck && npm run build",
     "seed": "npx tsx src/server/db/seed.ts",
     "check:encoding": "node scripts/check-vietnamese-encoding.mjs",
+    "check:p0": "node --experimental-strip-types scripts/run-all-checks.mjs",
     "check:assignment-creator": "node --experimental-strip-types scripts/check-assignment-creator.mjs",
     "check:assignment-manager": "node --experimental-strip-types scripts/check-assignment-manager.mjs"
   },

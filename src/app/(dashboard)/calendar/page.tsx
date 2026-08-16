@@ -47,7 +47,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold text-gray-800">
-            <CalendarIcon className="h-8 w-8 text-[#72bf44]" />
+            <CalendarIcon className="h-8 w-8 text-gela-green" />
             {title}
           </h1>
           <p className="mt-1 text-sm font-semibold text-gray-500">{description}</p>
@@ -60,7 +60,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                 key={student.id}
                 href={`/calendar?studentId=${student.id}`}
                 className={`rounded-xl px-4 py-2 text-sm font-black transition ${
-                  student.id === selectedStudentId ? "bg-[#72bf44] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                  student.id === selectedStudentId ? "bg-gela-green text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
                 }`}
               >
                 {student.name}

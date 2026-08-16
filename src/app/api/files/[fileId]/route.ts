@@ -52,6 +52,40 @@ export async function GET(
     return servePrivateFile(submissionFile, 'attachment', 'download');
   }
 
+  const assignmentMaterialFile = await db
+    .select({
+      storageKey: files.storageKey,
+      originalName: files.originalName,
+      mimeType: files.mimeType,
+      activityId: activities.id,
+      activityVisible: activities.visible,
+      courseId: courseSections.courseId,
+    })
+    .from(files)
+    .innerJoin(assignments, eq(assignments.materialFileId, files.id))
+    .innerJoin(activities, eq(activities.id, assignments.activityId))
+    .innerJoin(courseSections, eq(courseSections.id, activities.sectionId))
+    .where(eq(files.id, fileId))
+    .get();
+
+  if (assignmentMaterialFile) {
+    const [canReadAssignments, canReadCourse, enrollment] = await Promise.all([
+      hasCapability('assignment.read', assignmentMaterialFile.courseId),
+      hasCapability('course.read', assignmentMaterialFile.courseId),
+      db.select({ role: enrollments.role }).from(enrollments).where(and(
+        eq(enrollments.userId, user.id),
+        eq(enrollments.courseId, assignmentMaterialFile.courseId),
+        activeEnrollmentCondition(),
+      )).get(),
+    ]);
+    const canReadDraft = canReadAssignments || canReadCourse || enrollment?.role === 'teacher';
+    if (!canReadDraft) {
+      if (assignmentMaterialFile.activityVisible === false) redirect('/');
+      await requireActivityAccess(user.id, assignmentMaterialFile.activityId);
+    }
+    return servePrivateFile(assignmentMaterialFile, 'inline', 'assignment-video');
+  }
+
   const flashcardImage = await db
     .select({
       storageKey: files.storageKey,

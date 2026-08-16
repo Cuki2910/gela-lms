@@ -30,8 +30,8 @@ import { getEnrolledCourses } from "@/features/courses/queries";
 import { formatDateTime } from "@/lib/date-time";
 
 const CARD_GRADIENTS = [
-  "from-[#72bf44] to-emerald-500",
-  "from-[#ffd101] to-orange-400",
+  "from-gela-green to-emerald-500",
+  "from-gela-gold to-orange-400",
   "from-sky-400 to-blue-500",
   "from-rose-400 to-pink-500",
 ];
@@ -110,7 +110,7 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
       <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-[#72bf44]">{copy.portal}</p>
+            <p className="text-sm font-black uppercase tracking-[0.2em] text-gela-green">{copy.portal}</p>
             <h1 className="mt-2 text-3xl font-black text-slate-900">{copy.title} {selected.name}</h1>
             <p className="mt-2 text-sm font-semibold text-slate-500">{copy.intro}</p>
           </div>
@@ -120,7 +120,7 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
                 key={student.id}
                 href={`/?studentId=${student.id}`}
                 className={`rounded-xl px-4 py-2 text-sm font-black transition ${
-                  student.id === selected.id ? "bg-[#72bf44] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  student.id === selected.id ? "bg-gela-green text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 {student.name}
@@ -138,7 +138,7 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
           { label: copy.upcoming, value: dashboard.events.length, Icon: CalendarDays },
         ] satisfies StatCard[]).map(({ label, value, Icon }) => (
           <div key={label} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <Icon className="h-6 w-6 text-[#72bf44]" />
+            <Icon className="h-6 w-6 text-gela-green" />
             <p className="mt-4 text-3xl font-black text-slate-900">{value}</p>
             <p className="mt-1 text-sm font-bold text-slate-500">{label}</p>
           </div>
@@ -154,10 +154,10 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
                 <div key={course.id} className="rounded-xl bg-slate-50 p-4">
                   <div className="flex justify-between gap-3 text-sm font-black text-slate-800">
                     <span>{course.title}</span>
-                    <span className="text-[#72bf44]">{course.progress}%</span>
+                    <span className="text-gela-green">{course.progress}%</span>
                   </div>
                   <div className="mt-3 h-3 overflow-hidden rounded-full bg-white">
-                    <div className="h-full rounded-full bg-[#72bf44]" style={{ width: `${course.progress}%` }} />
+                    <div className="h-full rounded-full bg-gela-green" style={{ width: `${course.progress}%` }} />
                   </div>
                 </div>
               ))}
@@ -172,7 +172,7 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
                 <div key={grade.courseId} className="rounded-xl border border-slate-100 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-black text-slate-900">{grade.courseTitle}</p>
-                    <span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-sm font-black text-[#5ea338]">{grade.finalPercentage.toFixed(0)}%</span>
+                    <span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-sm font-black text-gela-green-dark">{grade.finalPercentage.toFixed(0)}%</span>
                   </div>
                   <p className="mt-2 text-sm font-semibold text-slate-500">{grade.performanceMessage}</p>
                 </div>
@@ -196,12 +196,12 @@ async function ParentHome({ parentId, selectedStudentId, locale, timeZone }: { p
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#ffd101]/50 bg-[#fff8cf] p-6">
+          <div className="rounded-2xl border border-gela-gold/50 bg-[#fff8cf] p-6">
             <h2 className="text-xl font-black text-slate-900">{copy.contact}</h2>
             <p className="mt-2 text-sm font-semibold text-slate-600">{copy.contactBody}</p>
             <div className="mt-5 rounded-xl bg-white/70 p-4 text-sm font-black text-slate-800">
               <p>028 3836 1663</p>
-              <p className="mt-1 text-[#5ea338]">info@gela.edu.vn</p>
+              <p className="mt-1 text-gela-green-dark">info@gela.edu.vn</p>
             </div>
           </div>
         </aside>
@@ -251,7 +251,7 @@ async function TeacherHome({ teacherId, locale, timeZone }: { teacherId: string;
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-[#72bf44]">{copy.portal}</p>
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-gela-green">{copy.portal}</p>
         <h1 className="mt-2 text-3xl font-black text-slate-900">{copy.title}</h1>
         <p className="mt-2 text-sm font-semibold text-slate-500">{copy.intro}</p>
       </section>
@@ -264,7 +264,7 @@ async function TeacherHome({ teacherId, locale, timeZone }: { teacherId: string;
           { label: copy.pending, value: dashboard.pendingSubmissions.length, Icon: FileCheck2 },
         ] satisfies StatCard[]).map(({ label, value, Icon }) => (
           <div key={label} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <Icon className="h-6 w-6 text-[#72bf44]" />
+            <Icon className="h-6 w-6 text-gela-green" />
             <p className="mt-4 text-3xl font-black text-slate-900">{value}</p>
             <p className="mt-1 text-sm font-bold text-slate-500">{label}</p>
           </div>
@@ -275,11 +275,11 @@ async function TeacherHome({ teacherId, locale, timeZone }: { teacherId: string;
         <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-black text-slate-900">{copy.myClasses}</h2>
-            <Link href="/courses" className="text-sm font-black text-[#5ea338]">{copy.viewAll}</Link>
+            <Link href="/courses" className="text-sm font-black text-gela-green-dark">{copy.viewAll}</Link>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {dashboard.courses.map((course) => (
-              <Link key={course.id} href={`/courses/${course.id}`} className="rounded-xl border border-slate-100 p-4 transition hover:border-[#72bf44] hover:bg-[#f8fbf4]">
+              <Link key={course.id} href={`/courses/${course.id}`} className="rounded-xl border border-slate-100 p-4 transition hover:border-gela-green hover:bg-[#f8fbf4]">
                 <p className="font-black text-slate-900">{course.title}</p>
                 <p className="mt-2 text-sm font-semibold text-slate-500">{course.studentCount} {copy.students.toLowerCase()} · {course.activityCount} {copy.activities.toLowerCase()}</p>
               </Link>
@@ -369,7 +369,7 @@ async function AdminHome({ readonly, locale, timeZone }: { readonly: boolean; lo
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-[#72bf44]">{readonly ? copy.manager : copy.admin}</p>
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-gela-green">{readonly ? copy.manager : copy.admin}</p>
         <h1 className="mt-2 text-3xl font-black text-slate-900">{copy.title}</h1>
         <p className="mt-2 text-sm font-semibold text-slate-500">
           {readonly ? copy.readonly : copy.intro}
@@ -388,7 +388,7 @@ async function AdminHome({ readonly, locale, timeZone }: { readonly: boolean; lo
           { label: copy.completed, value: dashboard.totalCompletions, Icon: Trophy },
         ] satisfies StatCard[]).map(({ label, value, Icon }) => (
           <div key={label} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <Icon className="h-6 w-6 text-[#72bf44]" />
+            <Icon className="h-6 w-6 text-gela-green" />
             <p className="mt-4 text-3xl font-black text-slate-900">{value}</p>
             <p className="mt-1 text-sm font-bold text-slate-500">{label}</p>
           </div>
@@ -431,7 +431,7 @@ async function AdminHome({ readonly, locale, timeZone }: { readonly: boolean; lo
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <a href="/api/reports/admin-summary" className="inline-flex items-center gap-2 rounded-xl bg-[#72bf44] px-5 py-3 text-sm font-black text-white">
+        <a href="/api/reports/admin-summary" className="inline-flex items-center gap-2 rounded-xl bg-gela-green px-5 py-3 text-sm font-black text-white">
           <Download className="h-4 w-4" />
           Xuất CSV
         </a>
@@ -484,9 +484,9 @@ export default async function DashboardPage({
         stars: "125 stars",
         checklist: "Today checklist",
         today: [
-          { icon: PlayCircle, title: "W35E1 Recap", meta: "Continue lesson", color: "text-[#72bf44]" },
+          { icon: PlayCircle, title: "W35E1 Recap", meta: "Continue lesson", color: "text-gela-green" },
           { icon: Clock3, title: "Vocabulary quiz", meta: "Due tomorrow", color: "text-orange-500" },
-          { icon: Star, title: "125 stars", meta: "Top 3 this week", color: "text-[#ffd101]" },
+          { icon: Star, title: "125 stars", meta: "Top 3 this week", color: "text-gela-gold" },
         ],
         checklistItems: ["Review Week 35 lesson", "Complete vocabulary quiz", "Check teacher feedback"],
       }
@@ -516,9 +516,9 @@ export default async function DashboardPage({
         stars: "125 sao",
         checklist: "Danh sách hôm nay",
         today: [
-          { icon: PlayCircle, title: "Ôn tập W35E1", meta: "Tiếp tục bài học", color: "text-[#72bf44]" },
+          { icon: PlayCircle, title: "Ôn tập W35E1", meta: "Tiếp tục bài học", color: "text-gela-green" },
           { icon: Clock3, title: "Kiểm tra từ vựng", meta: "Hạn ngày mai", color: "text-orange-500" },
-          { icon: Star, title: "125 sao", meta: "Top 3 tuần này", color: "text-[#ffd101]" },
+          { icon: Star, title: "125 sao", meta: "Top 3 tuần này", color: "text-gela-gold" },
         ],
         checklistItems: ["Ôn bài tuần 35", "Hoàn thành bài kiểm tra từ vựng", "Xem phản hồi của giáo viên"],
       };
@@ -549,26 +549,26 @@ export default async function DashboardPage({
   return (
     <div className="space-y-8">
       <section className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#72bf44] via-emerald-500 to-[#3f9d38] p-6 text-white shadow-2xl shadow-[#72bf44]/25 md:p-9">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-gela-green via-emerald-500 to-[#3f9d38] p-6 text-white shadow-2xl shadow-gela-green/25 md:p-9">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
-          <div className="absolute bottom-0 right-8 hidden h-56 w-56 rounded-[3rem] bg-[#ffd101]/90 shadow-2xl shadow-yellow-900/10 md:block rotate-6" />
+          <div className="absolute bottom-0 right-8 hidden h-56 w-56 rounded-[3rem] bg-gela-gold/90 shadow-2xl shadow-yellow-900/10 md:block rotate-6" />
           <div className="absolute bottom-10 right-16 hidden md:block">
             <div className="relative grid h-36 w-36 place-items-center rounded-[2rem] bg-white text-slate-900 shadow-xl">
-              <GraduationCap className="h-16 w-16 text-[#72bf44]" />
-              <div className="absolute -right-4 -top-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#ffd101] text-xl shadow-lg">*</div>
+              <GraduationCap className="h-16 w-16 text-gela-green" />
+              <div className="absolute -right-4 -top-4 grid h-12 w-12 place-items-center rounded-2xl bg-gela-gold text-xl shadow-lg">*</div>
               <div className="absolute -bottom-4 -left-4 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-xl font-black shadow-lg">A+</div>
             </div>
           </div>
 
           <div className="relative z-10 max-w-2xl space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black shadow-inner ring-1 ring-white/25 backdrop-blur">
-              <Sparkles className="h-4 w-4 fill-[#ffd101] text-[#ffd101]" />
+              <Sparkles className="h-4 w-4 fill-gela-gold text-gela-gold" />
               Your Bridge to International Success
             </div>
             <div className="space-y-3">
               <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
                 {studentCopy.greeting} {firstName},
-                <span className="block text-[#ffd101]">what will you learn today?</span>
+                <span className="block text-gela-gold">what will you learn today?</span>
               </h1>
               <p className="max-w-xl text-base font-semibold leading-7 text-white/85 md:text-lg">
                 Review lessons, take quizzes, track stars, and continue your GELA online journey.
@@ -588,10 +588,10 @@ export default async function DashboardPage({
         <aside className="rounded-[2.5rem] border border-white/70 bg-white/80 p-6 shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#72bf44]">{studentCopy.student}</p>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-gela-green">{studentCopy.student}</p>
               <h2 className="mt-1 text-2xl font-black text-slate-900">{displayName}</h2>
             </div>
-            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#ffd101] text-lg font-black shadow-lg shadow-yellow-500/20">{initials}</div>
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gela-gold text-lg font-black shadow-lg shadow-yellow-500/20">{initials}</div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -629,7 +629,7 @@ export default async function DashboardPage({
         <div className="space-y-5">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]">{studentCopy.courses}</p>
+              <p className="text-sm font-black uppercase tracking-[0.24em] text-gela-green">{studentCopy.courses}</p>
               <h2 className="mt-1 text-3xl font-black tracking-tight text-slate-900">{studentCopy.paths}</h2>
             </div>
             <Link href="/courses" className="hidden items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-black text-white shadow-lg transition hover:-translate-y-1 md:inline-flex">
@@ -642,7 +642,7 @@ export default async function DashboardPage({
               <Inbox className="h-12 w-12 text-slate-300" />
               <h3 className="mt-4 text-lg font-black text-slate-700">{studentCopy.emptyTitle}</h3>
               <p className="mt-2 max-w-sm text-sm font-semibold text-slate-500">{studentCopy.emptyBody}</p>
-              <Link href="/courses" className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#72bf44] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:-translate-y-1">
+              <Link href="/courses" className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-gela-green px-5 py-3 text-sm font-black text-white shadow-lg transition hover:-translate-y-1">
                 {studentCopy.explore} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -672,7 +672,7 @@ export default async function DashboardPage({
                     </div>
                     <div className="grid flex-1 grid-cols-2 gap-3">
                       <div className="rounded-2xl bg-emerald-50 p-3">
-                        <BookOpen className="h-4 w-4 text-[#72bf44]" />
+                        <BookOpen className="h-4 w-4 text-gela-green" />
                         <p className="mt-1 text-lg font-black text-slate-900">{course.totalActivities}</p>
                         <p className="text-[11px] font-bold text-slate-500">{studentCopy.lessons}</p>
                       </div>
@@ -683,7 +683,7 @@ export default async function DashboardPage({
                       </div>
                     </div>
                   </div>
-                  <Link href={`/courses/${course.id}`} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-[#72bf44]">
+                  <Link href={`/courses/${course.id}`} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-gela-green">
                     {studentCopy.start} <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -694,7 +694,7 @@ export default async function DashboardPage({
         </div>
 
         <aside className="space-y-5">
-          <div className="rounded-[2rem] bg-gradient-to-br from-[#ffd101] to-amber-300 p-6 shadow-xl shadow-yellow-500/15">
+          <div className="rounded-[2rem] bg-gradient-to-br from-gela-gold to-amber-300 p-6 shadow-xl shadow-yellow-500/15">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-black uppercase tracking-[0.18em] text-slate-700/70">{studentCopy.leaderboard}</p>
@@ -708,7 +708,7 @@ export default async function DashboardPage({
                 <span>{studentCopy.stars}</span>
               </div>
               <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/70">
-                <div className="h-full w-3/4 rounded-full bg-[#72bf44]" />
+                <div className="h-full w-3/4 rounded-full bg-gela-green" />
               </div>
             </div>
           </div>
@@ -721,7 +721,7 @@ export default async function DashboardPage({
             <div className="mt-5 space-y-3">
               {studentCopy.checklistItems.map((item, index) => (
                 <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-                  <CheckCircle2 className={`h-5 w-5 ${index === 0 ? "text-[#72bf44]" : "text-slate-300"}`} />
+                  <CheckCircle2 className={`h-5 w-5 ${index === 0 ? "text-gela-green" : "text-slate-300"}`} />
                   <span className="text-sm font-bold text-slate-700">{item}</span>
                 </div>
               ))}

@@ -78,7 +78,7 @@ export default function ChatBox({ initialMessages, chatRoomId, currentUserId, ti
 
   return (
     <section className="flex h-[580px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <header className="border-b border-gray-100 bg-[#72bf44] p-5 text-white">
+      <header className="border-b border-gray-100 bg-gela-green p-5 text-white">
         <h2 className="text-lg font-black">{title}</h2>
         <p className="mt-1 text-xs font-semibold text-white/80">{copy.private}</p>
       </header>
@@ -91,13 +91,13 @@ export default function ChatBox({ initialMessages, chatRoomId, currentUserId, ti
             return (
               <div key={message.id} className={`flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`}>
                 {!isMine ? (
-                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#ffd101] text-xs font-black text-slate-900">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gela-gold text-xs font-black text-slate-900">
                     {initials(message.senderName)}
                   </div>
                 ) : null}
 
                 <div className={`max-w-[76%] rounded-2xl px-4 py-3 text-sm font-semibold leading-6 shadow-sm ${
-                  isMine ? "rounded-br-sm bg-[#72bf44] text-white" : "rounded-bl-sm border border-gray-100 bg-white text-gray-700"
+                  isMine ? "rounded-br-sm bg-gela-green text-white" : "rounded-bl-sm border border-gray-100 bg-white text-gray-700"
                 }`}>
                   {!isMine ? <p className="mb-1 text-xs font-black text-gray-400">{message.senderName}</p> : null}
                   <p>{message.messageText}</p>
@@ -125,12 +125,12 @@ export default function ChatBox({ initialMessages, chatRoomId, currentUserId, ti
           onChange={(event) => setInputText(event.target.value)}
           placeholder={copy.placeholder}
           disabled={isPending}
-          className="h-12 flex-1 rounded-2xl border-2 border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-700 outline-none transition focus:border-[#72bf44] focus:ring-2 focus:ring-[#72bf44]/30 disabled:opacity-50"
+          className="h-12 flex-1 rounded-2xl border-2 border-gray-100 bg-gray-50 px-5 text-sm font-semibold text-gray-700 outline-none transition focus:border-gela-green focus:ring-2 focus:ring-gela-green/30 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!inputText.trim() || isPending}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#72bf44] text-white shadow-sm transition hover:bg-[#5ea338] disabled:cursor-not-allowed disabled:opacity-50"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gela-green text-white shadow-sm transition hover:bg-gela-green-dark disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={copy.send}
         >
           <Send className="h-5 w-5" />

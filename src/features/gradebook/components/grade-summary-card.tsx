@@ -54,7 +54,7 @@ export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCard
               
               {/* Left column: Course Title and Stars */}
               <div className="space-y-3 text-center md:text-left flex-1">
-                <span className="text-xs font-bold text-[#72bf44] uppercase tracking-wider block">{copy}
+                <span className="text-xs font-bold text-gela-green uppercase tracking-wider block">{copy}
                 </span>
                 <h3 className="text-2xl font-extrabold text-gray-800 leading-tight">
                   {summary.courseTitle}
@@ -63,13 +63,13 @@ export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCard
                 {/* Visual Stars */}
                 <div className="flex justify-center md:justify-start gap-1">
                   {[1, 2, 3].map((star) => (
-                    <Star 
-                      key={star} 
+                    <Star
+                      key={star}
                       className={`w-7 h-7 ${
-                        star <= summary.stars 
-                          ? "text-[#ffd101] fill-[#ffd101] animate-pulse" 
+                        star <= summary.stars
+                          ? "text-gela-gold fill-gela-gold animate-pulse"
                           : "text-gray-200"
-                      }`} 
+                      }`}
                     />
                   ))}
                 </div>
@@ -96,7 +96,7 @@ export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCard
                       cx="40"
                       cy="40"
                       r="34"
-                      className="text-[#72bf44]"
+                      className="text-gela-green"
                       strokeWidth="8"
                       strokeDasharray={2 * Math.PI * 34}
                       strokeDashoffset={2 * Math.PI * 34 * (1 - summary.finalPercentage / 100)}
@@ -124,7 +124,7 @@ export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCard
               <div>
                 <button
                   onClick={() => toggleExpand(summary.courseId)}
-                  className="flex items-center gap-1 bg-[#e8f5e1] hover:bg-[#ccebba] text-[#5ea338] text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm"
+                  className="flex items-center gap-1 bg-[#e8f5e1] hover:bg-[#ccebba] text-gela-green-dark text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm"
                 >
                   {isExpanded ? (
                     <>Ẩn chi tiết <ChevronUp className="w-4 h-4" /></>
@@ -176,7 +176,7 @@ export default function GradeSummaryCard({ summaries, locale }: GradeSummaryCard
                             {item.score} / {item.maxScore}
                           </span>
                         </div>
-                        <span className="text-sm font-extrabold text-[#72bf44]">
+                        <span className="text-sm font-extrabold text-gela-green">
                           ({item.percentage.toFixed(0)}%)
                         </span>
                       </div>

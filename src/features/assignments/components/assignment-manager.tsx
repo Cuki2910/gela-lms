@@ -148,7 +148,7 @@ export function AssignmentManager({
       <header className="overflow-hidden rounded-[2rem] bg-slate-900 px-5 py-6 text-white shadow-xl sm:px-8 sm:py-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[#ffd101]">
+            <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-gela-gold">
               <Sparkles className="h-4 w-4" />
               {copy.eyebrow}
             </p>
@@ -162,7 +162,7 @@ export function AssignmentManager({
           <button
             type="button"
             onClick={() => setCreating((current) => !current)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#72bf44] px-5 py-3 font-black text-white shadow-lg transition hover:bg-[#63ad39] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd101]/50"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gela-green px-5 py-3 font-black text-white shadow-lg transition hover:bg-[#63ad39] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-gold/50"
           >
             {creating ? null : <Plus className="h-5 w-5" />}
             {creating ? copy.cancel : copy.create}
@@ -184,7 +184,7 @@ export function AssignmentManager({
               aria-label={copy.course}
               value={selectedCourse?.id ?? ''}
               onChange={(event) => handleCourseChange(event.target.value)}
-              className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 font-bold text-slate-800 outline-none focus:border-[#72bf44] focus:ring-4 focus:ring-[#72bf44]/15"
+              className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 font-bold text-slate-800 outline-none focus:border-gela-green focus:ring-4 focus:ring-gela-green/15"
             >
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>{course.title}</option>
@@ -200,7 +200,7 @@ export function AssignmentManager({
                 value={selectedSection?.id ?? ''}
                 disabled={!selectedCourse?.sections.length}
                 onChange={(event) => setSectionId(event.target.value)}
-                className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 font-bold text-slate-800 outline-none disabled:cursor-not-allowed disabled:bg-slate-100 focus:border-[#72bf44] focus:ring-4 focus:ring-[#72bf44]/15"
+                className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 font-bold text-slate-800 outline-none disabled:cursor-not-allowed disabled:bg-slate-100 focus:border-gela-green focus:ring-4 focus:ring-gela-green/15"
               >
                 {selectedCourse?.sections.map((section) => (
                   <option key={section.id} value={section.id}>{section.title}</option>
@@ -269,10 +269,10 @@ export function AssignmentManager({
                 type="button"
                 aria-pressed={filter === option.value}
                 onClick={() => setFilter(option.value)}
-                className={`rounded-full px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25 ${
+                className={`rounded-full px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/25 ${
                   filter === option.value
                     ? 'bg-slate-900 text-white shadow-md'
-                    : 'bg-white text-slate-600 shadow-sm hover:bg-[#e8f5e1] hover:text-[#5ea338]'
+                    : 'bg-white text-slate-600 shadow-sm hover:bg-[#e8f5e1] hover:text-gela-green-dark'
                 }`}
               >
                 {option.label}
@@ -312,7 +312,7 @@ function SummaryCard({
   tone: 'green' | 'gold' | 'slate';
 }) {
   const colors = {
-    green: 'bg-[#e8f5e1] text-[#5ea338]',
+    green: 'bg-[#e8f5e1] text-gela-green-dark',
     gold: 'bg-[#fff7cc] text-amber-700',
     slate: 'bg-slate-100 text-slate-600',
   };
@@ -344,9 +344,9 @@ function CreatorTabButton({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25 ${
+      className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/25 ${
         active
-          ? 'bg-[#72bf44] text-white shadow-md'
+          ? 'bg-gela-green text-white shadow-md'
           : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
       }`}
     >
@@ -377,9 +377,9 @@ function ActivityRow({
   return (
     <Link
       href={`/${item.type === 'assignment' ? 'assignments' : 'lessons'}/${item.activityId}`}
-      className="group flex flex-col gap-4 rounded-[1.75rem] border border-white bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#72bf44]/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25 sm:flex-row sm:items-center"
+      className="group flex flex-col gap-4 rounded-[1.75rem] border border-white bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-gela-green/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/25 sm:flex-row sm:items-center"
     >
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#e8f5e1] text-[#5ea338]">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#e8f5e1] text-gela-green-dark">
         <Icon className="h-6 w-6" />
       </span>
       <span className="min-w-0 flex-1">

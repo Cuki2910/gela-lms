@@ -26,7 +26,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
         <h1 className="flex items-center gap-2 text-3xl font-extrabold text-gray-800">
-          <MessageSquare className="h-8 w-8 text-[#72bf44]" />
+          <MessageSquare className="h-8 w-8 text-gela-green" />
           {copy.title}</h1>
         <p className="mt-1 text-sm font-semibold text-gray-500">{copy.intro}
         </p>
@@ -41,7 +41,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
                 key={room.id}
                 href={`/messages?roomId=${room.id}`}
                 className={`block rounded-2xl border px-4 py-3 text-sm transition ${
-                  room.id === selectedRoom?.id ? "border-[#72bf44] bg-[#e8f5e1] text-[#4d8f2f]" : "border-gray-100 bg-white text-gray-700 hover:bg-gray-50"
+                  room.id === selectedRoom?.id ? "border-gela-green bg-[#e8f5e1] text-[#4d8f2f]" : "border-gray-100 bg-white text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 <span className="block font-black">{room.title}</span>

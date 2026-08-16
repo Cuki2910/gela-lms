@@ -102,12 +102,12 @@ export default function QuizAttemptView({ quiz, attemptId, startedAt, initialRes
     const stars = result.score >= 80 ? 3 : result.score >= 50 ? 2 : 1;
     return (
       <div className="max-w-xl mx-auto bg-white rounded-[35px] border border-gray-100 p-8 text-center shadow-lg space-y-6">
-        <div className="flex justify-center"><div className="w-28 h-28 bg-[#ffd101]/10 rounded-full flex items-center justify-center border-4 border-[#ffd101] shadow-md"><Award className="w-14 h-14 text-[#ffd101] fill-[#ffd101]/20 animate-bounce" /></div></div>
+        <div className="flex justify-center"><div className="w-28 h-28 bg-gela-gold/10 rounded-full flex items-center justify-center border-4 border-gela-gold shadow-md"><Award className="w-14 h-14 text-gela-gold fill-gela-gold/20 animate-bounce" /></div></div>
         <div className="space-y-2"><h2 className="text-3xl font-extrabold text-gray-800">{copy.submitted}</h2><p className="text-sm text-gray-500 font-semibold uppercase tracking-wider">{quiz.title}</p></div>
-        <div className="flex justify-center gap-2 pt-2">{[1, 2, 3].map((star) => <Star key={star} className={`w-10 h-10 ${star <= stars ? "text-[#ffd101] fill-[#ffd101]" : "text-gray-200"}`} />)}</div>
-        <div className="bg-gray-50 rounded-2xl p-6 grid grid-cols-2 gap-4"><div className="text-center border-r border-gray-100"><span className="text-[10px] font-bold text-gray-400 block uppercase">{copy.score}</span><span className="text-2xl font-extrabold text-[#72bf44]">{result.score.toFixed(0)}%</span></div><div className="text-center"><span className="text-[10px] font-bold text-gray-400 block uppercase">{copy.pointsEarned}</span><span className="text-2xl font-extrabold text-[#72bf44]">{result.pointsEarned} / {result.maxScore}</span></div></div>
+        <div className="flex justify-center gap-2 pt-2">{[1, 2, 3].map((star) => <Star key={star} className={`w-10 h-10 ${star <= stars ? "text-gela-gold fill-gela-gold" : "text-gray-200"}`} />)}</div>
+        <div className="bg-gray-50 rounded-2xl p-6 grid grid-cols-2 gap-4"><div className="text-center border-r border-gray-100"><span className="text-[10px] font-bold text-gray-400 block uppercase">{copy.score}</span><span className="text-2xl font-extrabold text-gela-green">{result.score.toFixed(0)}%</span></div><div className="text-center"><span className="text-[10px] font-bold text-gray-400 block uppercase">{copy.pointsEarned}</span><span className="text-2xl font-extrabold text-gela-green">{result.pointsEarned} / {result.maxScore}</span></div></div>
         <div className="p-4 rounded-xl text-sm font-semibold bg-green-50 text-green-700">{stars === 3 ? copy.excellent : stars === 2 ? copy.good : copy.retry}<p className="mt-2 font-mono text-xs">{locale === "en-US" ? "Receipt" : "Mã biên nhận"}: {result.receiptId}</p></div>
-        <Link href="/" className="w-full h-14 bg-[#72bf44] hover:bg-[#5ea338] text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md transition-colors">{copy.home} <ArrowRight className="w-5 h-5" /></Link>
+        <Link href="/" className="w-full h-14 bg-gela-green hover:bg-gela-green-dark text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md transition-colors">{copy.home} <ArrowRight className="w-5 h-5" /></Link>
       </div>
     );
   }

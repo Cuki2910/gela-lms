@@ -11,12 +11,13 @@ import { requireCapability } from '@/server/auth/authorization';
 import { requireUser } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { academicUnits } from '@/server/db/schema/academic_units';
+import { assignments, submissions } from '@/server/db/schema/assignments';
 import { homerooms } from '@/server/db/schema/homerooms';
 import { activities } from '@/server/db/schema/lessons';
-import { courseGroupMembers, courseGroups, courses, courseSections, enrollments } from '@/server/db/schema/courses';
-import { gradeItems, grades } from '@/server/db/schema/gradebook';
+import { courseGroupMembers, courseGroups, courses, enrollments } from '@/server/db/schema/courses';
 import { coreImportBatches } from '@/server/db/schema/core_imports';
 import { users } from '@/server/db/schema/users';
+import { invalidateUserLearningCache } from '@/features/learning-cache';
 
 const path = '/admin/imports';
 const definitions = {
@@ -48,7 +49,17 @@ async function validateRow(kind: CoreImportKind, row: Row) {
   if (kind === 'classes') { const campus = await db.select({ id: academicUnits.id }).from(academicUnits).where(eq(academicUnits.code, row.campusCode)).get(); if (!campus) return `Unknown campus: ${row.campusCode}`; if (row.teacherEmail) { const teacher = await db.select({ roleId: users.roleId }).from(users).where(eq(users.email, row.teacherEmail.toLowerCase())).get(); if (!teacher || teacher.roleId !== 'teacher') return `Unknown teacher: ${row.teacherEmail}`; } }
   if (kind === 'courses' && row.campusId && !await db.select({ id: academicUnits.id }).from(academicUnits).where(eq(academicUnits.id, row.campusId)).get()) return `Unknown campus: ${row.campusId}`;
   if (kind === 'enrollments' || kind === 'groups') { if (!await db.select({ id: courses.id }).from(courses).where(eq(courses.id, row.courseId)).get()) return `Unknown course: ${row.courseId}`; if (!await db.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get()) return `Unknown user: ${row.email}`; }
-  if (kind === 'grades') { const activity = await db.select({ id: activities.id }).from(activities).where(eq(activities.id, row.activityId)).get(); if (!activity) return `Unknown activity: ${row.activityId}`; if (!await db.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get()) return `Unknown user: ${row.email}`; const score = Number(row.score); if (!Number.isFinite(score) || score < 0 || score > 100) return 'Score must be 0-100'; }
+  if (kind === 'grades') {
+    const activity = await db.select({ type: activities.type }).from(activities).where(eq(activities.id, row.activityId)).get();
+    if (!activity) return `Unknown activity: ${row.activityId}`;
+    if (activity.type !== 'assignment') return `Grade imports only support assignments: ${row.activityId}`;
+    const assignment = await db.select({ maxGrade: assignments.maxGrade }).from(assignments).where(eq(assignments.activityId, row.activityId)).get();
+    if (!assignment) return `Missing assignment for activity: ${row.activityId}`;
+    if (!await db.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get()) return `Unknown user: ${row.email}`;
+    const score = Number(row.score);
+    const maxGrade = assignment.maxGrade ?? 100;
+    if (!Number.isFinite(score) || score < 0 || score > maxGrade) return `Score must be 0-${maxGrade}`;
+  }
   return null;
 }
 
@@ -71,8 +82,23 @@ export async function applyCoreImportAction(formData: FormData) {
     if (kind === 'courses') { const existing = await transaction.select({ id: courses.id }).from(courses).where(eq(courses.title, row.title)).get(); if (existing) { skipped += 1; continue; } await transaction.insert(courses).values({ id: generateId(), code: `IMPORT-${generateId().slice(0, 12).toUpperCase()}`, title: row.title, description: row.description || null, campusId: row.campusId || null, createdBy: actor.id, status: 'draft', visible: false }); }
     if (kind === 'enrollments') { const user = await transaction.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get(); const existing = user ? await transaction.select({ id: enrollments.id }).from(enrollments).where(and(eq(enrollments.courseId, row.courseId), eq(enrollments.userId, user.id), eq(enrollments.role, row.role || 'student'))).get() : null; if (!user) { skipped += 1; continue; } if (existing) await transaction.update(enrollments).set({ status: row.status || 'active', effectiveFrom: row.effectiveFrom ? new Date(row.effectiveFrom) : null, effectiveUntil: row.effectiveUntil ? new Date(row.effectiveUntil) : null }).where(eq(enrollments.id, existing.id)); else await transaction.insert(enrollments).values({ id: generateId(), courseId: row.courseId, userId: user.id, role: row.role || 'student', status: row.status || 'active', source: 'csv', effectiveFrom: row.effectiveFrom ? new Date(row.effectiveFrom) : null, effectiveUntil: row.effectiveUntil ? new Date(row.effectiveUntil) : null }); }
     if (kind === 'groups') { const user = await transaction.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get(); let group = await transaction.select({ id: courseGroups.id }).from(courseGroups).where(and(eq(courseGroups.courseId, row.courseId), eq(courseGroups.name, row.groupName))).get(); if (!user) { skipped += 1; continue; } if (!group) { group = { id: generateId() }; await transaction.insert(courseGroups).values({ id: group.id, courseId: row.courseId, name: row.groupName }); } const member = await transaction.select({ id: courseGroupMembers.id }).from(courseGroupMembers).where(and(eq(courseGroupMembers.groupId, group.id), eq(courseGroupMembers.userId, user.id))).get(); if (member) { skipped += 1; continue; } await transaction.insert(courseGroupMembers).values({ id: generateId(), groupId: group.id, userId: user.id }); }
-    if (kind === 'grades') { const user = await transaction.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get(); const activity = await transaction.select({ courseId: courseSections.courseId, title: activities.title }).from(activities).innerJoin(courseSections, eq(activities.sectionId, courseSections.id)).where(eq(activities.id, row.activityId)).get(); if (!user || !activity) { skipped += 1; continue; } let item = await transaction.select({ id: gradeItems.id }).from(gradeItems).where(eq(gradeItems.activityId, row.activityId)).get(); if (!item) { item = { id: generateId() }; await transaction.insert(gradeItems).values({ id: item.id, courseId: activity.courseId, activityId: row.activityId, name: activity.title, maxGrade: 100 }); } const grade = await transaction.select({ id: grades.id }).from(grades).where(and(eq(grades.gradeItemId, item.id), eq(grades.userId, user.id))).get(); if (grade) await transaction.update(grades).set({ grade: Number(row.score), feedback: row.feedback || null, gradedBy: actor.id, gradedAt: new Date() }).where(eq(grades.id, grade.id)); else await transaction.insert(grades).values({ id: generateId(), gradeItemId: item.id, userId: user.id, grade: Number(row.score), feedback: row.feedback || null, gradedBy: actor.id }); }
+    if (kind === 'grades') {
+      const user = await transaction.select({ id: users.id }).from(users).where(eq(users.email, row.email.toLowerCase())).get();
+      const assignment = await transaction
+        .select({ id: assignments.id })
+        .from(assignments)
+        .innerJoin(activities, eq(assignments.activityId, activities.id))
+        .where(and(eq(assignments.activityId, row.activityId), eq(activities.type, 'assignment')))
+        .get();
+      if (!user || !assignment) { skipped += 1; continue; }
+      const submission = await transaction.select({ id: submissions.id }).from(submissions).where(and(eq(submissions.assignmentId, assignment.id), eq(submissions.userId, user.id))).get();
+      const grade = { status: 'graded' as const, grade: Number(row.score), feedback: row.feedback || null, gradedBy: actor.id, gradedAt: new Date() };
+      if (submission) await transaction.update(submissions).set(grade).where(eq(submissions.id, submission.id));
+      else await transaction.insert(submissions).values({ id: generateId(), assignmentId: assignment.id, userId: user.id, ...grade });
+    }
     applied += 1;
   } await transaction.update(coreImportBatches).set({ status: 'applied', appliedAt: new Date(), reportJson: JSON.stringify({ applied, skipped, dryRun: false }) }).where(eq(coreImportBatches.id, batch.id)); });
-  await logAudit(actor.id, 'core_import.applied', 'core_import_batch', batch.id, { kind, applied, skipped }); redirect(`${path}?batchId=${batch.id}`);
+  await logAudit(actor.id, 'core_import.applied', 'core_import_batch', batch.id, { kind, applied, skipped });
+  if (kind === 'grades') invalidateUserLearningCache(actor.id, [], ['grades']);
+  redirect(`${path}?batchId=${batch.id}`);
 }

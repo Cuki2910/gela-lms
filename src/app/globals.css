@@ -102,3 +102,9 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+
+@keyframes gela-loading {
+  0% { transform: scaleX(0.08); }
+  55% { transform: scaleX(0.72); }
+  100% { transform: scaleX(1); }
+}

@@ -27,16 +27,16 @@ export default function QuizNavigation({ totalQuestions, currentIdx, answeredMap
           const isAnswered = answeredMap[questionId];
           const isLocked = navigationMode === 'sequential' && index > currentIdx + 1;
           return (
-            <button key={questionId} onClick={() => onSelect(index)} disabled={isLocked} className={`w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm border-2 transition-all relative ${isCurrent ? "border-[#72bf44] bg-[#72bf44] text-white shadow-md scale-105" : isAnswered ? "border-green-200 bg-[#e8f5e1] text-[#5ea338]" : "border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200"} disabled:cursor-not-allowed disabled:opacity-40`}>
+            <button key={questionId} onClick={() => onSelect(index)} disabled={isLocked} className={`w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm border-2 transition-all relative ${isCurrent ? "border-gela-green bg-gela-green text-white shadow-md scale-105" : isAnswered ? "border-green-200 bg-[#e8f5e1] text-gela-green-dark" : "border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200"} disabled:cursor-not-allowed disabled:opacity-40`}>
               {index + 1}
-              {isAnswered && !isCurrent && <div className="absolute right-1 top-1 bg-[#72bf44] text-white rounded-full p-0.5 border border-white"><Check className="w-2.5 h-2.5" /></div>}
+              {isAnswered && !isCurrent && <div className="absolute right-1 top-1 bg-gela-green text-white rounded-full p-0.5 border border-white"><Check className="w-2.5 h-2.5" /></div>}
             </button>
           );
         })}
       </div>
       <div className="flex gap-3 pt-2">
         <button onClick={() => currentIdx > 0 && onSelect(currentIdx - 1)} disabled={currentIdx === 0} className="flex-1 h-12 rounded-2xl border border-gray-100 bg-white font-bold text-sm text-gray-600 hover:bg-gray-50 flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed transition-all"><ChevronLeft className="w-4 h-4" /> {copy.previous}</button>
-        <button onClick={() => currentIdx < totalQuestions - 1 && onSelect(currentIdx + 1)} disabled={currentIdx === totalQuestions - 1} className="flex-1 h-12 rounded-2xl border border-transparent bg-[#72bf44] hover:bg-[#5ea338] text-white font-bold text-sm flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all">{copy.next} <ChevronRight className="w-4 h-4" /></button>
+        <button onClick={() => currentIdx < totalQuestions - 1 && onSelect(currentIdx + 1)} disabled={currentIdx === totalQuestions - 1} className="flex-1 h-12 rounded-2xl border border-transparent bg-gela-green hover:bg-gela-green-dark text-white font-bold text-sm flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all">{copy.next} <ChevronRight className="w-4 h-4" /></button>
       </div>
     </div>
   );

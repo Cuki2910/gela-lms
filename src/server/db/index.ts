@@ -10,7 +10,6 @@ import * as courses from "./schema/courses";
 import * as lessons from "./schema/lessons";
 import * as files from "./schema/files";
 import * as assignments from "./schema/assignments";
-import * as gradebook from "./schema/gradebook";
 import * as calendar from "./schema/calendar";
 import * as messages from "./schema/messages";
 import * as notifications from "./schema/notifications";
@@ -29,6 +28,7 @@ import * as coreImports from './schema/core_imports';
 import * as resources from './schema/resources';
 import * as calendarReminders from './schema/calendar_reminders';
 import * as apiRateLimits from './schema/api_rate_limits';
+import * as academicCatalog from './schema/academic_catalog';
 
 loadEnvConfig(process.cwd());
 
@@ -41,7 +41,6 @@ export const schema = {
   ...lessons,
   ...files,
   ...assignments,
-  ...gradebook,
   ...calendar,
   ...messages,
   ...notifications,
@@ -59,6 +58,7 @@ export const schema = {
   ...resources,
   ...calendarReminders,
   ...apiRateLimits,
+  ...academicCatalog,
 };
 
 const client = createClient({

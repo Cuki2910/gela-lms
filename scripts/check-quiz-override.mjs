@@ -17,5 +17,5 @@ assert.match(actions, /if \(!targetExists\) return;\n  const values[\s\S]*?if \(
 assert.match(actions, /await logAudit\(user\.id, 'quiz\.override_saved'/);
 assert.match(actions, /export async function startQuizAttempt[\s\S]*?const override = await getQuizOverrideForUser\(quiz\.id, user\.id\);\n    const dueDate = override\?\.dueDate \?\? quiz\.dueDate;\n    const maxAttempts = override\?\.maxAttempts \?\? quiz\.maxAttempts;/);
 assert.match(actions, /export async function saveQuizResponses[\s\S]*?const override = await getQuizOverrideForUser\(attempt\.quizId, user\.id\);\n    if \(isAttemptExpired\(attempt\.startedAt, override\?\.timeLimit \?\? quiz\?\.timeLimit \?\? null\)\)/);
-assert.match(actions, /export async function submitQuizAttempt[\s\S]*?const override = await getQuizOverrideForUser\(attempt\.quizId, user\.id\);\n    if \(isAttemptExpired\(attempt\.startedAt, override\?\.timeLimit \?\? quiz\?\.timeLimit \?\? null\)\)/);
+assert.match(actions, /export async function submitQuizAttempt[\s\S]*?An expired attempt must still be finalized with its already-saved answers/);
 console.log('quiz override checks passed');

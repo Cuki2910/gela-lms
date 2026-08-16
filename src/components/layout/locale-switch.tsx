@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { Globe2 } from "lucide-react";
+import { Globe2, LoaderCircle } from "lucide-react";
 
 import { setUserLocaleAction } from "@/features/users/actions";
 
@@ -32,9 +32,9 @@ export default function LocaleSwitch({ isEnglish, returnTo }: LocaleSwitchProps)
       aria-label={isEnglish ? "Chuyển sang tiếng Việt" : "Switch to English"}
       disabled={isPending}
       onClick={switchLocale}
-      className="hidden h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-extrabold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-[#72bf44] disabled:cursor-wait disabled:opacity-60 md:flex"
+      className="flex h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-extrabold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:text-gela-green disabled:cursor-wait disabled:opacity-60"
     >
-      <Globe2 className="h-4 w-4" />
+      {isPending ? <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Globe2 className="h-4 w-4" />}
       {isEnglish ? "EN" : "VI"}
     </button>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Poppins } from "next/font/google";
+import { RouteLoadingIndicator } from "@/components/shared/route-loading-indicator";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -23,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${poppins.variable} h-full`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col"><Suspense fallback={null}><RouteLoadingIndicator /></Suspense>{children}</body>
     </html>
   );
 }

@@ -91,13 +91,13 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* 1. Welcoming Banner */}
-      <div className="bg-gradient-to-r from-[#72bf44]/90 to-[#5ea338] text-white p-8 rounded-[35px] shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-gradient-to-r from-gela-green/90 to-gela-green-dark text-white p-8 rounded-[35px] shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="space-y-2 text-center md:text-left">
           <span className="text-xs font-black bg-white/20 backdrop-blur-md px-3 py-1 rounded-full uppercase">
             Cổng thông tin Phụ huynh
           </span>
           <h2 className="text-2xl md:text-3xl font-extrabold">
-            Kính chào Phụ huynh, <span className="text-[#ffd101]">Nguyễn Phúc Hải</span>! 👤
+            Kính chào Phụ huynh, <span className="text-gela-gold">Nguyễn Phúc Hải</span>! 👤
           </h2>
           <p className="text-sm text-white/80 max-w-md font-semibold">
             Theo dõi sát sao kết quả học tập và đồng hành cùng bé chinh phục tri thức quốc tế.
@@ -116,7 +116,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
                 onClick={() => setSelectedStudentId(st.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
                   selectedStudentId === st.id
-                    ? "bg-[#ffd101] text-gray-800"
+                    ? "bg-gela-gold text-gray-800"
                     : "bg-white/25 text-white hover:bg-white/35"
                 }`}
               >
@@ -135,7 +135,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
             {/* A. Progress Grid */}
             <div className="bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-sm space-y-6">
               <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-[#72bf44]" />
+                <BookOpen className="w-5 h-5 text-gela-green" />
                 Tiến độ học tập của con 📚
               </h3>
               
@@ -148,11 +148,11 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs font-bold text-gray-500">
                         <span>Hoàn thành bài giảng:</span>
-                        <span className="text-[#72bf44]">{prog.progress}%</span>
+                        <span className="text-gela-green">{prog.progress}%</span>
                       </div>
                       <div className="h-3 w-full bg-gray-200/50 rounded-full overflow-hidden">
                         <div 
-                          className="h-full bg-[#72bf44] rounded-full transition-all duration-500"
+                          className="h-full bg-gela-green rounded-full transition-all duration-500"
                           style={{ width: `${prog.progress}%` }}
                         />
                       </div>
@@ -165,7 +165,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
             <div className='bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-sm'>
               <h3 className='font-extrabold text-xl text-gray-800'>Chuyên cần</h3>
               <div className='mt-4 grid grid-cols-3 gap-4 text-center'>
-                <div><p className='text-2xl font-black text-[#72bf44]'>{activeReportCard.attendance.rate}%</p><p className='text-xs font-bold text-gray-400'>Có mặt</p></div>
+                <div><p className='text-2xl font-black text-gela-green'>{activeReportCard.attendance.rate}%</p><p className='text-xs font-bold text-gray-400'>Có mặt</p></div>
                 <div><p className='text-2xl font-black text-gray-800'>{activeReportCard.attendance.total}</p><p className='text-xs font-bold text-gray-400'>Buổi học</p></div>
                 <div><p className='text-2xl font-black text-red-500'>{activeReportCard.attendance.absent}</p><p className='text-xs font-bold text-gray-400'>Vắng</p></div>
               </div>
@@ -177,7 +177,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
             {/* B. Academic Grades Summary list */}
             <div className="bg-white rounded-[35px] border border-gray-100 p-6 md:p-8 shadow-sm space-y-6">
               <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3 flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#72bf44]" />
+                <Award className="w-5 h-5 text-gela-green" />
                 Sổ điểm và Nhận xét học lực 🏆
               </h3>
 
@@ -194,7 +194,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
                             <Star 
                               key={star}
                               className={`w-5 h-5 ${
-                                star <= grd.stars ? "text-[#ffd101] fill-[#ffd101]" : "text-gray-200"
+                                star <= grd.stars ? "text-gela-gold fill-gela-gold" : "text-gray-200"
                               }`}
                             />
                           ))}
@@ -206,7 +206,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
                         <span className="text-2xl font-black text-gray-800">{grd.finalPercentage.toFixed(0)}%</span>
                         <div className="text-left leading-none">
                           <span className="text-[9px] font-bold text-gray-400 block uppercase">Xếp loại</span>
-                          <span className="text-xs font-black text-[#72bf44]">Hạng {grd.letterGrade}</span>
+                          <span className="text-xs font-black text-gela-green">Hạng {grd.letterGrade}</span>
                         </div>
                       </div>
                     </div>
@@ -250,7 +250,7 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
             {/* Upcoming Deadlines */}
             <div className="bg-white rounded-[35px] border border-gray-100 p-6 shadow-sm space-y-6">
               <h3 className="font-extrabold text-xl text-gray-800 border-b border-gray-50 pb-3 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#72bf44]" />
+                <Calendar className="w-5 h-5 text-gela-green" />
                 Lịch học sắp tới 📅
               </h3>
 
@@ -272,9 +272,9 @@ export default function ParentDashboard({ students, reportCards, locale, timezon
             </div>
 
             {/* Quick Contacts Teacher info */}
-            <div className="bg-[#ffd101]/10 border-2 border-[#ffd101]/50 rounded-[35px] p-6 space-y-4 shadow-sm relative overflow-hidden group">
+            <div className="bg-gela-gold/10 border-2 border-gela-gold/50 rounded-[35px] p-6 space-y-4 shadow-sm relative overflow-hidden group">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-[#ffd101] text-gray-800 rounded-full shadow-sm shrink-0">
+                <div className="p-2.5 bg-gela-gold text-gray-800 rounded-full shadow-sm shrink-0">
                   <MessageSquare className="w-5 h-5" />
                 </div>
                 <div>

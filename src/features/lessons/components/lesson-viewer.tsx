@@ -1,11 +1,13 @@
 'use client';
 
-import { ArrowLeft, CheckCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, ExternalLink, LoaderCircle, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 
+import { getSafeExternalVideoUrl, getSafeVideoEmbed } from '@/lib/video-embed';
+
 import VocabularyFlashcards from './vocabulary-flashcards';
-import { completeActivity, recordActivityView } from '../actions';
+import { completeLessonFormAction, deleteLessonAction, recordActivityView } from '../actions';
 
 type Activity = {
   id: string;
@@ -36,6 +38,7 @@ type Props = {
   activity: Activity;
   initialCompleted: boolean;
   locale: string;
+  canManage: boolean;
 };
 
 export default function LessonViewer({
@@ -43,11 +46,26 @@ export default function LessonViewer({
   activity,
   initialCompleted,
   locale,
+  canManage,
 }: Props) {
   const router = useRouter();
   const isEnglish = locale.startsWith('en');
-  const [completed, setCompleted] = useState(initialCompleted);
+  const completed = initialCompleted;
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const externalVideoUrl = lesson.videoUrl ? getSafeExternalVideoUrl(lesson.videoUrl) : null;
+  const embedVideoUrl = externalVideoUrl ? getSafeVideoEmbed(externalVideoUrl) : null;
+  const deleteCopy = isEnglish ? {
+    label: 'Delete lesson',
+    pending: 'Deleting lesson...',
+    confirmation: 'Delete this lesson permanently? Students will no longer be able to access it.',
+    error: 'Could not delete this lesson.',
+  } : {
+    label: 'Xóa bài học',
+    pending: 'Đang xóa bài học...',
+    confirmation: 'Xóa vĩnh viễn bài học này? Học sinh sẽ không thể truy cập lại.',
+    error: 'Không thể xóa bài học.',
+  };
 
   const copy = isEnglish ? {
     back: 'Back',
@@ -81,14 +99,18 @@ export default function LessonViewer({
     void recordActivityView(activity.id);
   }, [activity.id]);
 
-  const handleComplete = () => {
+  const handleDelete = () => {
+    if (!window.confirm(deleteCopy.confirmation)) return;
+    setIsDeleting(true);
     startTransition(async () => {
-      const result = await completeActivity(activity.id);
-      if (result.success) {
-        setCompleted(true);
-      } else {
-        window.alert(result.error === 'completion_rule' ? copy.completionRuleError : copy.error);
+      const result = await deleteLessonAction({ lessonId: lesson.id });
+      if (!result.success) {
+        setIsDeleting(false);
+        window.alert(deleteCopy.error);
+        return;
       }
+      router.replace(`/courses/${result.courseId}`);
+      router.refresh();
     });
   };
 
@@ -99,30 +121,38 @@ export default function LessonViewer({
           type="button"
           aria-label={copy.back}
           onClick={() => router.back()}
-          className="grid h-12 w-12 place-items-center rounded-2xl border border-slate-100 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25"
+          className="grid h-12 w-12 place-items-center rounded-2xl border border-slate-100 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/25"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <span className="text-xs font-black uppercase tracking-[0.18em] text-[#72bf44]">
+          <span className="text-xs font-black uppercase tracking-[0.18em] text-gela-green">
             {copy.eyebrow}
           </span>
           <h1 className="mt-1 text-2xl font-black leading-tight text-slate-900 md:text-3xl">
             {activity.title}
           </h1>
         </div>
+        {canManage ? <button type="button" onClick={handleDelete} disabled={isPending || isDeleting} className="ml-auto inline-flex h-11 items-center gap-2 rounded-xl border border-red-200 bg-white px-4 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-60">{isDeleting ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />{deleteCopy.pending}</> : <><Trash2 className="h-4 w-4" />{deleteCopy.label}</>}</button> : null}
       </header>
 
       <article className="space-y-6 overflow-hidden rounded-[2rem] border border-slate-100 bg-white p-5 shadow-lg sm:p-8">
-        {lesson.videoUrl ? (
-          <div className="relative aspect-video overflow-hidden rounded-3xl border-4 border-slate-50 bg-slate-900 shadow-inner">
-            <iframe
-              src={lesson.videoUrl}
-              title={activity.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full border-none"
-            />
+        {embedVideoUrl && externalVideoUrl ? (
+          <div>
+            <div className="relative aspect-video overflow-hidden rounded-3xl border-4 border-slate-50 bg-slate-900 shadow-inner">
+              <iframe
+                src={embedVideoUrl}
+                title={activity.title}
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-none"
+              />
+            </div>
+            <a href={externalVideoUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-black text-[#397a21] transition hover:border-gela-green">
+              {isEnglish ? 'Open on the video provider' : 'Mở trực tiếp trên nền tảng video'}
+              <ExternalLink className="h-4 w-4" />
+            </a>
           </div>
         ) : null}
 
@@ -143,7 +173,7 @@ export default function LessonViewer({
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row">
           <div className="flex items-center gap-3">
-            <span className={`grid h-11 w-11 place-items-center rounded-full ${completed ? 'bg-[#e8f5e1] text-[#5ea338]' : 'bg-slate-100 text-slate-400'}`}>
+            <span className={`grid h-11 w-11 place-items-center rounded-full ${completed ? 'bg-[#e8f5e1] text-gela-green-dark' : 'bg-slate-100 text-slate-400'}`}>
               <CheckCircle className="h-6 w-6" />
             </span>
             <span>
@@ -154,14 +184,15 @@ export default function LessonViewer({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleComplete}
-            disabled={completed || isPending}
-            className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-7 font-black shadow-md transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#72bf44]/25 sm:w-auto ${completed ? 'cursor-default border border-slate-200 bg-slate-100 text-slate-400 shadow-none' : 'bg-[#72bf44] text-white hover:-translate-y-0.5 hover:bg-[#5ea338]'}`}
-          >
-            {completed ? copy.completed : isPending ? copy.saving : copy.complete}
-          </button>
+          <form action={completeLessonFormAction.bind(null, activity.id, lesson.id)}>
+            <button
+              type="submit"
+              disabled={completed || isPending}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-7 font-black shadow-md transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gela-green/25 sm:w-auto ${completed ? 'cursor-default border border-slate-200 bg-slate-100 text-slate-400 shadow-none' : 'bg-gela-green text-white hover:-translate-y-0.5 hover:bg-gela-green-dark'}`}
+            >
+              {completed ? copy.completed : isPending ? copy.saving : copy.complete}
+            </button>
+          </form>
         </div>
       </article>
     </div>

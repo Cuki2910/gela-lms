@@ -117,10 +117,10 @@ async function main() {
   ]) {
     await db
       .insert(courses)
-      .values({ ...c, visible: true })
+      .values({ ...c, visible: true, status: 'published' })
       .onConflictDoUpdate({
         target: courses.id,
-        set: { title: c.title, code: c.code, description: c.description, createdBy: c.createdBy, visible: true },
+        set: { title: c.title, code: c.code, description: c.description, createdBy: c.createdBy, visible: true, status: 'published' },
       });
   }
 

@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { getStudentGradesSummary } from "@/features/gradebook/queries";
 import GradeSummaryCard from "@/features/gradebook/components/grade-summary-card";
 import { Award, FileCheck2, Star } from "lucide-react";
@@ -17,7 +18,9 @@ export default async function GradebookPage() {
       <div className="mx-auto max-w-5xl space-y-8">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold text-gray-800">
-            <FileCheck2 className="h-8 w-8 text-[#72bf44]" />`n            {copy.teacherTitle}</h1>
+            <FileCheck2 className="h-8 w-8 text-gela-green" />
+            {copy.teacherTitle}
+          </h1>
           <p className="mt-1 text-sm font-semibold text-gray-500">{copy.teacherIntro}
           </p>
         </div>
@@ -32,7 +35,12 @@ export default async function GradebookPage() {
                     {submission.studentName ?? copy.student} · {submission.courseTitle}
                   </p>
                 </div>
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700">{copy.pending}</span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700">{copy.pending}</span>
+                  <Link href={`/assignments/${submission.assignmentId}`} className="rounded-xl bg-gela-green px-3 py-2 text-xs font-black text-white transition hover:bg-gela-green-dark">
+                    {isEnglish ? "Grade" : "Ch\u1ea5m \u0111i\u1ec3m"}
+                  </Link>
+                </div>
               </div>
             ))}
             {dashboard.pendingSubmissions.length === 0 ? (
@@ -55,7 +63,9 @@ export default async function GradebookPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-800 flex items-center gap-2">
-            <Award className="text-[#72bf44] w-8 h-8" />`n            {copy.title}</h1>
+            <Award className="text-gela-green w-8 h-8" />
+            {copy.title}
+          </h1>
           <p className="text-sm text-gray-500 mt-1">{copy.intro}
           </p>
         </div>

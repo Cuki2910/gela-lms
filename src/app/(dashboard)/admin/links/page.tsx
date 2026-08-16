@@ -49,9 +49,9 @@ export default async function AdminParentLinksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-black uppercase tracking-[0.24em] text-[#72bf44]">Admin</p>
+        <p className="text-sm font-black uppercase tracking-[0.24em] text-gela-green">Admin</p>
         <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-slate-900">
-          <Link2 className="h-7 w-7 text-[#72bf44]" />
+          <Link2 className="h-7 w-7 text-gela-green" />
           {copy.title}
         </h1>
         <p className="mt-2 text-sm font-semibold text-slate-500">{copy.intro}</p>
@@ -61,7 +61,7 @@ export default async function AdminParentLinksPage() {
         <select name="parentId" required className="rounded-xl border border-slate-200 px-3 py-2 text-sm"><option value="">{copy.selectParent}</option>{linkableUsers.parents.map((parent) => <option key={parent.id} value={parent.id}>{parent.name ?? parent.email}</option>)}</select>
         <select name="studentId" required className="rounded-xl border border-slate-200 px-3 py-2 text-sm"><option value="">{copy.selectStudent}</option>{linkableUsers.students.map((student) => <option key={student.id} value={student.id}>{student.name ?? student.email}</option>)}</select>
         <select name="relationship" defaultValue="guardian" className="rounded-xl border border-slate-200 px-3 py-2 text-sm"><option value="father">{copy.father}</option><option value="mother">{copy.mother}</option><option value="guardian">{copy.guardian}</option></select>
-        <button className="rounded-xl bg-[#72bf44] px-4 py-2 text-sm font-black text-white">{copy.create}</button>
+        <button className="rounded-xl bg-gela-green px-4 py-2 text-sm font-black text-white">{copy.create}</button>
       </form>
 
       <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 shadow-xl shadow-emerald-950/5 backdrop-blur-xl">
@@ -69,7 +69,7 @@ export default async function AdminParentLinksPage() {
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-slate-100"><th className="px-6 py-4 font-black text-slate-500">{copy.parent}</th><th className="px-6 py-4 font-black text-slate-500">{copy.student}</th><th className="px-6 py-4 font-black text-slate-500">{copy.relationship}</th></tr></thead>
             <tbody>
-              {links.map((link) => <tr key={link.id} className="border-b border-slate-50 transition hover:bg-slate-50/50"><td className="px-6 py-4"><p className="font-bold text-slate-800">{link.parent?.name ?? copy.unknown}</p><p className="text-xs font-semibold text-slate-500">{link.parent?.email}</p></td><td className="px-6 py-4"><p className="font-bold text-slate-800">{link.student?.name ?? copy.unknown}</p><p className="text-xs font-semibold text-slate-500">{link.student?.email}</p></td><td className="px-6 py-4"><span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-xs font-black text-[#5ea338]">{relationships[link.relationship] ?? link.relationship}</span></td></tr>)}
+              {links.map((link) => <tr key={link.id} className="border-b border-slate-50 transition hover:bg-slate-50/50"><td className="px-6 py-4"><p className="font-bold text-slate-800">{link.parent?.name ?? copy.unknown}</p><p className="text-xs font-semibold text-slate-500">{link.parent?.email}</p></td><td className="px-6 py-4"><p className="font-bold text-slate-800">{link.student?.name ?? copy.unknown}</p><p className="text-xs font-semibold text-slate-500">{link.student?.email}</p></td><td className="px-6 py-4"><span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-xs font-black text-gela-green-dark">{relationships[link.relationship] ?? link.relationship}</span></td></tr>)}
               {links.length === 0 ? <tr><td colSpan={3} className="px-6 py-10 text-center text-sm font-semibold text-slate-500">{copy.empty}</td></tr> : null}
             </tbody>
           </table>

@@ -257,6 +257,7 @@ export async function getTeacherCourseRoster(viewerId: string, courseId: string)
     .select({
       id: users.id,
       name: users.name,
+      email: users.email,
       studentCode: users.studentCode,
       status: users.status,
       enrollmentStatus: enrollments.status,

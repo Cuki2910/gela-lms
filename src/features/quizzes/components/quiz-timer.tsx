@@ -38,7 +38,7 @@ export default function QuizTimer({ timeLimit, startedAt, onTimeout, locale }: Q
 
   return (
     <div className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl shadow-sm border transition-all duration-300 ${isUrgent ? "bg-red-50 border-red-200 text-red-600 animate-pulse" : "bg-white border-gray-100 text-gray-700"}`}>
-      {isUrgent ? <AlertTriangle className="w-5 h-5 text-red-500 animate-bounce" /> : <Clock className="w-5 h-5 text-[#72bf44]" />}
+      {isUrgent ? <AlertTriangle className="w-5 h-5 text-red-500 animate-bounce" /> : <Clock className="w-5 h-5 text-gela-green" />}
       <div className="flex flex-col">
         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">{label}</span>
         <span className={`text-xl font-extrabold tracking-wider mt-0.5 ${isUrgent ? "text-red-600" : "text-gray-800"}`}>{formattedTime}</span>

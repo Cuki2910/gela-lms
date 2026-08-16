@@ -1,0 +1,3 @@
+export default function AuthenticationLoading() {
+  return <main className="flex min-h-screen items-center justify-center bg-[#f6faf1] px-5 py-8"><section className="w-full max-w-[420px] animate-pulse"><div className="mx-auto mb-8 h-24 w-36 rounded-2xl bg-gela-green/15" /><div className="space-y-6 rounded-lg border border-[#dfe8d7] bg-white p-8 shadow-xl shadow-slate-900/5"><div className="space-y-3"><div className="h-8 w-40 rounded-xl bg-slate-200" /><div className="h-4 w-full rounded-full bg-slate-100" /></div><div className="h-14 rounded-lg bg-slate-100" /><div className="h-14 rounded-lg bg-slate-100" /><div className="h-14 rounded-lg bg-gela-green/20" /></div></section></main>;
+}

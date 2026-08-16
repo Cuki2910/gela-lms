@@ -87,10 +87,10 @@ export default function KidCalendar({ events, locale = "vi-VN", timezone = "Asia
       <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#e8f5e1] px-5 py-4">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-gray-800">
-            <CalendarIcon className="h-5 w-5 text-[#72bf44]" />
+            <CalendarIcon className="h-5 w-5 text-gela-green" />
             {monthNames[currentMonth]} - {currentYear}
           </h2>
-          <span className="rounded-full bg-[#72bf44] px-3 py-1 text-xs font-black uppercase text-white">Lịch</span>
+          <span className="rounded-full bg-gela-green px-3 py-1 text-xs font-black uppercase text-white">Lịch</span>
         </div>
 
         <div className="mt-5 grid grid-cols-7 gap-1.5 text-center text-xs font-black uppercase text-gray-400">
@@ -115,15 +115,15 @@ export default function KidCalendar({ events, locale = "vi-VN", timezone = "Asia
                 onClick={() => dayEvents[0] && setSelectedEventId(dayEvents[0].id)}
                 className={`aspect-square rounded-2xl border p-2 text-left transition ${
                   isToday
-                    ? "border-[#72bf44] bg-[#e8f5e1] text-gray-900"
+                    ? "border-gela-green bg-[#e8f5e1] text-gray-900"
                     : dayEvents.length > 0
-                      ? "border-green-100 bg-green-50 text-gray-800 hover:border-[#72bf44]"
+                      ? "border-green-100 bg-green-50 text-gray-800 hover:border-gela-green"
                       : "border-gray-100 bg-white text-gray-500 hover:bg-gray-50"
                 }`}
               >
                 <span className="block text-sm font-black">{day}</span>
                 {dayEvents.length > 0 ? (
-                  <span className="mt-2 block truncate rounded-full bg-white px-2 py-1 text-[10px] font-black text-[#5ea338]">
+                  <span className="mt-2 block truncate rounded-full bg-white px-2 py-1 text-[10px] font-black text-gela-green-dark">
                     {dayEvents.length} lịch
                   </span>
                 ) : null}
@@ -144,7 +144,7 @@ export default function KidCalendar({ events, locale = "vi-VN", timezone = "Asia
                   type="button"
                   onClick={() => setSelectedEventId(event.id)}
                   className={`w-full rounded-2xl border p-3 text-left transition ${
-                    event.id === selectedEvent?.id ? "border-[#72bf44] bg-[#e8f5e1]" : "border-gray-100 bg-white hover:bg-gray-50"
+                    event.id === selectedEvent?.id ? "border-gela-green bg-[#e8f5e1]" : "border-gray-100 bg-white hover:bg-gray-50"
                   }`}
                 >
                   <p className="text-sm font-black text-gray-900">{event.title}</p>
@@ -162,19 +162,19 @@ export default function KidCalendar({ events, locale = "vi-VN", timezone = "Asia
 
         {selectedEvent ? (
           <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-            <span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-xs font-black text-[#5ea338]">
+            <span className="rounded-full bg-[#e8f5e1] px-3 py-1 text-xs font-black text-gela-green-dark">
               {eventLabels[selectedEvent.eventType] ?? "Sự kiện"}
             </span>
             <h3 className="mt-3 text-lg font-extrabold text-gray-900">{selectedEvent.title}</h3>
             <p className="mt-2 text-sm font-bold text-gray-500">{formatEventTime(selectedEvent.eventDate, locale, timezone)}</p>
             {selectedEvent.description ? <p className="mt-4 text-sm font-semibold leading-6 text-gray-600">{selectedEvent.description}</p> : null}
             {selectedEvent.eventType === "live_class" && selectedEvent.hasMeetingLink && selectedEvent.meetingStatus !== "cancelled" ? (
-              <a href={`/api/live-classes/${selectedEvent.id}/join`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#72bf44] px-4 py-3 text-sm font-black text-white">
+              <a href={`/api/live-classes/${selectedEvent.id}/join`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gela-green px-4 py-3 text-sm font-black text-white">
                 <Video className="h-4 w-4" />
                 Vào lớp học
               </a>
             ) : null}
-            {selectedEvent.eventType === "live_class" && selectedEvent.hasRecording ? <a href={`/api/live-classes/${selectedEvent.id}/recording`} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#72bf44] px-4 py-3 text-sm font-black text-[#5ea338]">Recording</a> : null}
+            {selectedEvent.eventType === "live_class" && selectedEvent.hasRecording ? <a href={`/api/live-classes/${selectedEvent.id}/recording`} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-gela-green px-4 py-3 text-sm font-black text-gela-green-dark">Recording</a> : null}
           </section>
         ) : null}
       </aside>

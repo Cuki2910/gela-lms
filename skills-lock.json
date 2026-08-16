@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "huashu-design": {
+      "source": "alchaincyf/huashu-design",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "362f9cf263a9cf85133a5910714f26a5bde3bc72ce2ad02e0da793e06a75ccee"
+    }
+  }
+}

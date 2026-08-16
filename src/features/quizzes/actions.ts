@@ -6,6 +6,7 @@ import { courseGroups, enrollments } from '@/server/db/schema/courses';
 import { activityCompletion } from "@/server/db/schema/lessons";
 import { eq, and, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { gradeResponse } from "./grader";
 import { requireUser } from "@/server/auth/session";
@@ -65,7 +66,16 @@ export async function startQuizAttempt(quizId: string) {
     // 2. Check if there is already an active attempt
     const activeAttempt = await getActiveAttempt(quiz.id, user.id);
     if (activeAttempt) {
-      return { success: true, attemptId: activeAttempt.id };
+      const activeTimeLimit = override?.timeLimit ?? quiz.timeLimit;
+      if (!isAttemptExpired(activeAttempt.startedAt, activeTimeLimit)) {
+        return { success: true, attemptId: activeAttempt.id };
+      }
+
+      // Expired attempts cannot accept more answers, but their saved answers still need grading.
+      const expiredResult = await submitQuizAttempt(activeAttempt.id);
+      if (!expiredResult.success) {
+        return { success: false, error: expiredResult.error ?? "Unable to close expired attempt" };
+      }
     }
 
     // 3. Count completed attempts
@@ -103,6 +113,13 @@ export async function startQuizAttempt(quizId: string) {
   } catch (error) {
     console.error("Error in startQuizAttempt:", error);
     return { success: false, error: "Lỗi hệ thống khi bắt đầu làm bài" };
+  }
+}
+
+export async function startQuizAttemptFormAction(quizId: string) {
+  const result = await startQuizAttempt(quizId);
+  if (result.success && result.attemptId) {
+    redirect(`/quizzes/${quizId}/attempt`);
   }
 }
 
@@ -270,14 +287,7 @@ export async function submitQuizAttempt(attemptId: string) {
       return { success: false, error: "Lượt làm bài không hợp lệ hoặc đã nộp" };
     }
 
-    const quiz = await db.query.quizzes.findFirst({
-      where: eq(quizzes.id, attempt.quizId),
-      columns: { timeLimit: true },
-    });
-    const override = await getQuizOverrideForUser(attempt.quizId, user.id);
-    if (isAttemptExpired(attempt.startedAt, override?.timeLimit ?? quiz?.timeLimit ?? null)) {
-      return { success: false, error: "Đã hết thời gian làm bài, không thể nộp bài" };
-    }
+    // An expired attempt must still be finalized with its already-saved answers.
 
     // 2. Fetch quiz details (questions & correct options)
     const quizDetails = await getQuizDetails(attempt.quizId);

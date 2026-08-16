@@ -4,6 +4,8 @@ import LessonViewer from "@/features/lessons/components/lesson-viewer";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
 import { requireActivityAccess } from '@/features/courses/access';
+import { hasCapability } from '@/server/auth/authorization';
+import { getEnrollment } from '@/features/courses/queries';
 
 export default async function LessonPage({
   params,
@@ -17,7 +19,9 @@ export default async function LessonPage({
   if (!lessonDetails) {
     redirect("/courses");
   }
-  await requireActivityAccess(user.id, lessonDetails.activity.id);
+  const courseId = await requireActivityAccess(user.id, lessonDetails.activity.id);
+  const enrollment = await getEnrollment(user.id, courseId);
+  const canManage = enrollment?.role === 'teacher' || await hasCapability('course.write', courseId);
 
   return (
     <LessonViewer
@@ -38,6 +42,7 @@ export default async function LessonPage({
       }}
       initialCompleted={lessonDetails.completed}
       locale={user.locale}
+      canManage={canManage}
     />
   );
 }

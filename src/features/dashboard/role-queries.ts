@@ -54,21 +54,29 @@ export async function getTeacherDashboard(teacherId: string) {
     return { courses: [], pendingSubmissions: [], events: [], totalStudents: 0, totalActivities: 0 };
   }
 
+  const activityRowsPromise = db
+    .select({ courseId: courseSections.courseId, activityId: activities.id })
+    .from(courseSections)
+    .innerJoin(activities, eq(activities.sectionId, courseSections.id))
+    .where(inArray(courseSections.courseId, courseIds))
+    .all()
+    .catch((error) => {
+      // Counts are supplementary; keep the teacher dashboard usable during a transient database error.
+      console.error("Unable to load teacher activity counts", error);
+      return [];
+    });
+
   const [studentEnrollments, activityRows, pendingSubmissions, events] = await Promise.all([
     db
       .select({ courseId: enrollments.courseId, studentId: enrollments.userId })
       .from(enrollments)
       .where(and(inArray(enrollments.courseId, courseIds), eq(enrollments.role, "student"), activeEnrollmentCondition()))
       .all(),
-    db
-      .select({ courseId: courseSections.courseId, activityId: activities.id })
-      .from(courseSections)
-      .innerJoin(activities, eq(activities.sectionId, courseSections.id))
-      .where(inArray(courseSections.courseId, courseIds))
-      .all(),
+    activityRowsPromise,
     db
       .select({
         id: submissions.id,
+        assignmentId: submissions.assignmentId,
         submittedAt: submissions.submittedAt,
         studentName: users.name,
         courseTitle: courses.title,

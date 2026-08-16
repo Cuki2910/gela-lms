@@ -120,7 +120,7 @@ export async function CourseAttendancePage({ courseId, date }: { courseId: strin
               ))}</tbody>
             </table>
           </div>
-          <div className="flex gap-3"><button name="intent" value="draft" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-black text-slate-700">{copy.saveDraft}</button><button name="intent" value="confirm" className="rounded-xl bg-[#72bf44] px-4 py-2 text-sm font-black text-white">{copy.confirm}</button></div>
+          <div className="flex gap-3"><button name="intent" value="draft" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-black text-slate-700">{copy.saveDraft}</button><button name="intent" value="confirm" className="rounded-xl bg-gela-green px-4 py-2 text-sm font-black text-white">{copy.confirm}</button></div>
         </form>
       )}
     </AttendanceShell>
@@ -130,7 +130,7 @@ export async function CourseAttendancePage({ courseId, date }: { courseId: strin
 function AttendanceShell({ children, copy, courseId, attendanceDate }: { children: React.ReactNode; copy: AttendanceCopy; courseId: string; attendanceDate: string }) {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between gap-4"><div><Link href={`/courses/${courseId}`} className="text-sm font-black text-[#72bf44]">{copy.back}</Link><h1 className="mt-1 text-3xl font-black text-slate-900">{copy.attendance}</h1></div><form method="get"><input type="date" name="date" defaultValue={attendanceDate} className="h-10 rounded-xl border border-slate-200 px-3 text-sm font-semibold" /><button className="ml-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-slate-700">{copy.view}</button></form></div>
+      <div className="flex items-center justify-between gap-4"><div><Link href={`/courses/${courseId}`} className="text-sm font-black text-gela-green">{copy.back}</Link><h1 className="mt-1 text-3xl font-black text-slate-900">{copy.attendance}</h1></div><form method="get"><input type="date" name="date" defaultValue={attendanceDate} className="h-10 rounded-xl border border-slate-200 px-3 text-sm font-semibold" /><button className="ml-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-slate-700">{copy.view}</button></form></div>
       <section className="space-y-5 rounded-[2rem] border border-white/70 bg-white p-6 shadow-xl shadow-emerald-950/5">{children}</section>
     </div>
   );

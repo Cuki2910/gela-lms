@@ -18,6 +18,8 @@ for (const type of ['multiple_select', 'matching', 'numerical', 'essay']) {
   assert.match(renderer, new RegExp(`question\.type === "${type}"`));
 }
 assert.match(actions, /isAttemptExpired\(attempt\.startedAt, override\?\.timeLimit \?\? quiz\?\.timeLimit \?\? null\)/);
+assert.match(actions, /Expired attempts cannot accept more answers, but their saved answers still need grading/);
+assert.match(actions, /const expiredResult = await submitQuizAttempt\(activeAttempt\.id\)/);
 assert.match(actions, /gradeQuizEssayResponse/);
 assert.match(actions, /requireCourseRole\(user\.id, courseId, \["teacher"\], "quiz\.write"\)/);
 assert.match(actions, /logAudit\(user\.id, "quiz\.essay_graded"/);

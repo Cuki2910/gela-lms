@@ -51,7 +51,7 @@ async function getStudentGradesSummaryUncached(userId: string) {
           activeEnrollmentCondition()
         )
       )
-      .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.status, "submitted"), eq(quizzes.visible, true), eq(activities.gradesReleased, true)))
+      .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.status, "submitted"), eq(quizzes.visible, true)))
       .all(),
     db
       .select({
@@ -76,7 +76,7 @@ async function getStudentGradesSummaryUncached(userId: string) {
           activeEnrollmentCondition()
         )
       )
-      .where(and(eq(submissions.userId, userId), eq(submissions.status, "graded"), eq(activities.gradesReleased, true)))
+      .where(and(eq(submissions.userId, userId), eq(submissions.status, "graded")))
       .all(),
   ]);
 
